@@ -1,0 +1,20 @@
+http_filters:
+  - name: envoy.filters.http.wasm
+    typed_config:
+      "@type": type.googleapis.com/envoy.extensions.filters.http.wasm.v3.Wasm
+      config:
+        name: zig_waf_proxy_wasm
+        root_id: zig_waf_root
+        vm_config:
+          runtime: envoy.wasm.runtime.v8
+          code:
+            local:
+              filename: /etc/envoy/zig-waf-proxy-wasm.wasm
+        configuration:
+          "@type": type.googleapis.com/google.protobuf.StringValue
+          value: |
+            SecRuleEngine On
+            SecRequestBodyAccess On
+  - name: envoy.filters.http.router
+    typed_config:
+      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

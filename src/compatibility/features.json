@@ -967,6 +967,56 @@
         "docs/connectors/haproxy-spoe.md"
       ],
       "notes": "Pure-Zig SPOE v2.0 wire codec and stateful session supporting HELLO/DISCON negotiation, bounded multi-fragment reassembly across pipelined streams, ABORT and timeout expiration, exponential backoff reconnect policy, and five-phase WAF evaluation returning txn.zig_waf.* set-var actions."
+    },
+    {
+      "id": "connector.nginx",
+      "area": "connectors",
+      "name": "Nginx dynamic module connector with hierarchical config inheritance, transaction IDs, buffering, and hot reload",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/45",
+      "modsecurity": true,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/connector_nginx.zig",
+        "connectors/nginx/ngx_http_zig_waf_module.c",
+        "connectors/nginx/config",
+        "docs/connectors/nginx.md"
+      ],
+      "notes": "Implements http/server/location configuration inheritance and overrides, file/inline/remote rule declarations, deterministic transaction ID propagation, bounded request/response body buffering, five-phase intervention translation, atomic Runtime hot reload, and C dynamic module packaging."
+    },
+    {
+      "id": "connector.caddy",
+      "area": "connectors",
+      "name": "Caddy v2 middleware connector with handler ordering, streaming interception, hot reload, and C ABI module",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/46",
+      "modsecurity": false,
+      "coraza": true,
+      "crs_required": false,
+      "evidence": [
+        "src/connector_caddy.zig",
+        "connectors/caddy/zigwaf.go",
+        "connectors/caddy/go.mod",
+        "docs/connectors/caddy.md"
+      ],
+      "notes": "Registers zig_waf before reverse_proxy, streams request and response headers and bodies across all five WAF phases with bounded limits, supports atomic Runtime reload and detection-only mode, and ships a CGO Caddy v2 handler binding libzig-waf."
+    },
+    {
+      "id": "connector.envoy-proxy-wasm",
+      "area": "connectors",
+      "name": "Envoy Proxy-WASM ABI v0.2.1 connector with streaming, local responses, metadata, and live config updates",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/47",
+      "modsecurity": false,
+      "coraza": true,
+      "crs_required": false,
+      "evidence": [
+        "src/proxy_wasm.zig",
+        "connectors/envoy/envoy-zig-waf.yaml",
+        "docs/connectors/envoy-proxy-wasm.md"
+      ],
+      "notes": "Portable Proxy-WASM ABI v0.2.1 root and HTTP stream context callbacks with bounded chunked body streaming, local HTTP error responses, Envoy zig_waf.* metadata properties, live onConfigure generation reloads with retired-generation draining, and Envoy host-harness tests."
     }
   ]
 }
