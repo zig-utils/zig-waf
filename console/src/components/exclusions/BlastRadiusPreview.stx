@@ -1,3 +1,12 @@
+<script server>
+interface InheritedContext {
+  risk?: 'low' | 'medium' | 'high' | string
+  wouldSuppressCount?: number
+  totalEvaluated?: number
+  unaffectedCount?: number
+  warnings?: string[]
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-blast-title">
   <header class="waf-card-header">
     <div>

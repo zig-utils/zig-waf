@@ -1,3 +1,16 @@
+<script server>
+interface InheritedContext {
+  passed?: boolean
+  falsePositivesResolved?: number
+  truePositivesRegressed?: number
+  outcomes?: Array<{
+    label: string
+    expected: string
+    suppressed: boolean
+    passed: boolean
+  }>
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-replay-title">
   <header class="waf-card-header">
     <div>

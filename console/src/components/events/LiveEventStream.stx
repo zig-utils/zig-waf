@@ -1,3 +1,21 @@
+<script server>
+interface InheritedContext {
+  connected?: boolean
+  paused?: boolean
+  events?: Array<{
+    occurredAt: string
+    site?: string
+    nodeId: string
+    severity: string
+    ruleId?: number | null
+    anomalyScore: number
+    action: string
+    method: string
+    uri: string
+    clientIp?: string
+  }>
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-live-events-title">
   <header class="waf-card-header">
     <div>

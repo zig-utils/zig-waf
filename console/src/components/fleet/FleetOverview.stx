@@ -1,3 +1,16 @@
+<script server>
+interface InheritedContext {
+  activeCount?: number
+  retiredCount?: number
+  nodes?: Array<{
+    node_id: string
+    hostname: string
+    version: string
+    status: string
+    last_seen_at?: string | null
+  }>
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-fleet-overview-title">
   <header class="waf-card-header">
     <div>

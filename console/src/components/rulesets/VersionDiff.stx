@@ -1,3 +1,17 @@
+<script server>
+interface InheritedContext {
+  fromVersion?: number
+  toVersion?: number
+  addedCount?: number
+  removedCount?: number
+  lines?: Array<{
+    kind: string
+    oldLine?: number | null
+    newLine?: number | null
+    text: string
+  }>
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-diff-title">
   <header class="waf-card-header">
     <div>

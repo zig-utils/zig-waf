@@ -1,3 +1,20 @@
+<script server>
+interface InheritedContext {
+  policyName?: string
+  version?: number
+  ruleCount?: number
+  signed?: boolean
+  valid?: boolean
+  source?: string
+  diagnostics?: Array<{
+    line: number
+    column: number
+    severity: string
+    code: string
+    message: string
+  }>
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-ruleset-editor-title">
   <header class="waf-card-header">
     <div>

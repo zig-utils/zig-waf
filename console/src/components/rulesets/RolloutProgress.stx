@@ -1,3 +1,18 @@
+<script server>
+interface InheritedContext {
+  policyName?: string
+  targetVersion?: number
+  convergedNodes?: number
+  totalNodes?: number
+  percentComplete?: number
+  driftedNodes?: number
+  stages?: Array<{
+    stage: string
+    percentage: number
+    targetNodeIds: string[]
+  }>
+}
+</script>
 <section class="waf-panel waf-card" aria-labelledby="waf-rollout-title">
   <header class="waf-card-header">
     <div>
