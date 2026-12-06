@@ -52,5 +52,24 @@ according to site policy.
 ## Zero-pause database reloads
 
 `GuardianInspector.reload(db_path)` delegates to `zav.capi.core.EngineHandle.reload`,
-swapping the immutable read-only `.zavdb` snapshot atomically. Per-thread
-scratch pipelines refresh on the next scan without pausing in-flight requests.
+swapping the immutable read-only `.zavdb` snapshot atomically and advancing
+`db_epoch`. Per-thread scratch pipelines refresh on the next scan without pausing
+in-flight requests, and all cached clean verdicts from the previous epoch are
+invalidated immediately.
+
+## Content-hash verdict cache and asynchronous completion (#79)
+
+To ensure large uploads never stall WAF request workers:
+
+- Clean verdicts are stored in a fixed-size BLAKE3-keyed `VerdictCache` scoped by
+  `(content_hash, db_epoch)`. Infected verdicts are never cached as clean.
+- Uploads exceeding `max_file_bytes` (or scans exceeding `max_scan_ns`) return
+  `waf.plugin.Outcome.unavailable` immediately on the request path and enqueue a
+  non-blocking background scan job on a bounded ring queue (`async_queue_capacity`).
+- When the background scan finishes, clean verdicts populate `VerdictCache` for
+  subsequent requests carrying the same content, and the optional
+  `on_background_verdict` callback reports the verdict and latency to Guardian.
+- `GuardianInspector.stats()` exports `cache_hits_total`, `cache_misses_total`,
+  `unavailable_budget_total`, `background_enqueued_total`,
+  `background_completed_total`, `background_dropped_total`, and
+  `background_latency_ns_max`.

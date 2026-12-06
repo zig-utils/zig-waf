@@ -792,6 +792,21 @@
         "docs/guardian-inspectfile.md"
       ],
       "notes": "Optional lazy dependency on zig-anti-virus (zav) enabled only with -Dguardian; builds without -Dguardian remain byte-identical. Uses a shared reference-counted zav EngineHandle with atomic epoch-swap reloads and per-thread ScratchHandle, enforcing explicit max_file_bytes, max_scan_bytes, and max_scan_ns budgets that answer Outcome.unavailable and increment Transaction.pluginUnavailableCount() when exceeded."
+    },
+    {
+      "id": "operator.guardian-async-verdict-cache",
+      "area": "operators",
+      "name": "Bounded BLAKE3 clean-verdict cache and asynchronous background completion for @inspectFile guardian",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/79",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/guardian_inspect.zig",
+        "docs/guardian-inspectfile.md"
+      ],
+      "notes": "Size-bounded BLAKE3 verdict cache stores clean verdicts only and invalidates on db_epoch reloads. Over-budget uploads return Outcome.unavailable immediately without stalling request workers and finish asynchronously on a bounded worker queue, populating the cache and reporting verdicts plus latency metrics."
     }
   ]
 }
