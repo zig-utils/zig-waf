@@ -807,6 +807,22 @@
         "docs/guardian-inspectfile.md"
       ],
       "notes": "Size-bounded BLAKE3 verdict cache stores clean verdicts only and invalidates on db_epoch reloads. Over-budget uploads return Outcome.unavailable immediately without stalling request workers and finish asynchronously on a bounded worker queue, populating the cache and reporting verdicts plus latency metrics."
+    },
+    {
+      "id": "console.audit-search-export",
+      "area": "ui",
+      "name": "Partition-aware audit search, retention visibility, field projection, RBAC export, and tamper verification",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/67",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/audits.ts",
+        "console/src/components/audits/AuditSearch.stx",
+        "console/test/audits.test.ts"
+      ],
+      "notes": "Computes daily PostgreSQL partition windows with retention warnings, clamps cursor page sizes, enforces operator/admin RBAC on NDJSON/CSV exports with field projection allowlists, and verifies SHA-256 tamper-evident audit chains."
     }
   ]
 }

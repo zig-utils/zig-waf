@@ -1,4 +1,5 @@
 export * from './api/client.ts'
+export * from './lib/audits.ts'
 export * from './lib/auth.ts'
 export * from './lib/bootstrap.ts'
 export * from './lib/command-palette.ts'
@@ -27,4 +28,5 @@ export const CONSOLE_COMPONENTS = {
   versionDiff: 'src/components/rulesets/VersionDiff.stx',
   rolloutProgress: 'src/components/rulesets/RolloutProgress.stx',
   fleetOverview: 'src/components/fleet/FleetOverview.stx',
+  auditSearch: 'src/components/audits/AuditSearch.stx',
 } as const

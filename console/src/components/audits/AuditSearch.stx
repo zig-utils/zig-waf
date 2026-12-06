@@ -1,0 +1,56 @@
+<script server>
+interface InheritedContext {
+  partitions?: string[]
+  exceedsRetention?: boolean
+  tamperValid?: boolean
+  canExport?: boolean
+  records?: Array<{
+    id: string
+    occurred_at: string
+    node_id: string
+    action: string
+    uri: string
+    message?: string
+  }>
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-audit-search-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-audit-search-title" class="waf-card-title">Partition-aware audit search</h2>
+      <p class="waf-card-subtitle waf-muted">{{ partitions ? partitions.length : 0 }} partitions scoped | {{ records ? records.length : 0 }} records</p>
+    </div>
+    <span class="waf-badge {{ tamperValid ? 'waf-badge-ok' : 'waf-badge-danger' }}">{{ tamperValid ? 'Chain intact' : 'Tamper warning' }}</span>
+  </header>
+  @if(exceedsRetention)
+    <div class="waf-banner waf-banner-warn" role="status">Selected time range extends past active PostgreSQL partition retention.</div>
+  @endif
+  @if(!records || records.length === 0)
+    <p class="waf-muted">No audit records match the current filter.</p>
+  @else
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Audit search results">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Node</th>
+            <th>Action</th>
+            <th>URI</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(records as rec)
+            <tr>
+              <td class="waf-mono waf-muted">{{ rec.occurred_at }}</td>
+              <td class="waf-mono">{{ rec.node_id }}</td>
+              <td><span class="waf-badge waf-badge-info">{{ rec.action }}</span></td>
+              <td class="waf-mono">{{ rec.uri }}</td>
+              <td>{{ rec.message || '' }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
