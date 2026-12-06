@@ -204,6 +204,11 @@ body.waf-console-body {
   border-radius: var(--waf-radius-sm);
 }
 
+.waf-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .waf-table {
   width: 100%;
   border-collapse: collapse;

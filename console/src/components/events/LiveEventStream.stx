@@ -29,7 +29,8 @@ interface InheritedContext {
   @if(!events || events.length === 0)
     <p class="waf-muted">No matching security events in the current window.</p>
   @else
-    <table class="waf-table" aria-label="Security events">
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Security events">
       <thead>
         <tr>
           <th>Time</th>
@@ -57,5 +58,6 @@ interface InheritedContext {
         @endforeach
       </tbody>
     </table>
+    </div>
   @endif
 </section>

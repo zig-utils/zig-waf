@@ -21,7 +21,8 @@ interface InheritedContext {
   @if(!nodes || nodes.length === 0)
     <p class="waf-muted">No WAF nodes enrolled yet.</p>
   @else
-    <table class="waf-table" aria-label="Enrolled WAF nodes">
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Enrolled WAF nodes">
       <thead>
         <tr>
           <th>Node ID</th>
@@ -43,5 +44,6 @@ interface InheritedContext {
         @endforeach
       </tbody>
     </table>
+    </div>
   @endif
 </section>
