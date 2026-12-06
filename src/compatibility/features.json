@@ -937,6 +937,20 @@
         "src/directives.zig"
       ],
       "notes": "Isolated Pantry-managed libxml2 adapter with global external-entity refusal, zero network/DTD loading on parse, billion-laughs immunity, bounded XPath result counts/bytes, multi-namespace and XPath variable bindings, XSD schema and DTD validation, UTF-8/ISO-8859-1/UTF-16LE encoding support, plus SecParseXmlIntoArgs projection into ARGS_POST."
+    },
+    {
+      "id": "proxy.routing-health-drain",
+      "area": "proxy",
+      "name": "Weighted routing, health checks, circuit breakers, retry budgets, backpressure, zero-downtime reload, and graceful drain",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/44",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/proxy_router.zig"
+      ],
+      "notes": "Smooth weighted round-robin across host/longest-prefix routes, active and passive health checks, closed/open/half-open circuit breakers, idempotent retry budgets, per-upstream and global backpressure caps, zero-downtime generation reload with automatic drain cleanup, and /healthz liveness plus /readyz readiness probes."
     }
   ]
 }
