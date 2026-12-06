@@ -1,0 +1,24 @@
+<div class="waf-modal-backdrop" role="presentation">
+  <div class="waf-panel waf-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="waf-palette-search">
+      <label class="waf-sr-only" for="waf-palette-input">Search commands</label>
+      <input
+        id="waf-palette-input"
+        type="search"
+        class="waf-input"
+        placeholder="Jump to view or run an action..."
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="waf-palette-list"
+      >
+    </div>
+    <ul id="waf-palette-list" class="waf-palette-list" role="listbox">
+      @foreach(commands as cmd)
+        <li class="waf-palette-item" role="option" data-action-id="{{ cmd.actionId }}">
+          <span>{{ cmd.title }}</span>
+          <span class="waf-badge waf-badge-neutral">{{ cmd.category }}</span>
+        </li>
+      @endforeach
+    </ul>
+  </div>
+</div>

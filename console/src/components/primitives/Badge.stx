@@ -1,0 +1,1 @@
+<span class="waf-badge waf-badge-{{ tone || 'neutral' }}" role="{{ role || 'status' }}">{{ label }}</span>

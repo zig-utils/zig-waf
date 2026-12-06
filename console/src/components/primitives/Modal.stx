@@ -1,0 +1,13 @@
+<div class="waf-modal-backdrop" role="presentation">
+  <div
+    class="waf-panel waf-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="{{ headingId || 'waf-modal-title' }}"
+  >
+    <header class="waf-modal-header">
+      <h2 id="{{ headingId || 'waf-modal-title' }}" class="waf-card-title">{{ title }}</h2>
+    </header>
+    <div class="waf-modal-body">{{ body || '' }}</div>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-bootstrap-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-bootstrap-title" class="waf-card-title">Initial control-plane bootstrap</h2>
+      <p class="waf-muted waf-card-subtitle">Complete these four checks before connecting production WAF nodes.</p>
+    </div>
+  </header>
+  <ol class="waf-stepper" aria-label="Onboarding progress">
+    @foreach(steps as step)
+      <li class="waf-step {{ step.completed ? 'waf-step-done' : '' }}">
+        <strong>{{ step.title }}</strong>
+        <p class="waf-muted">{{ step.description }}</p>
+      </li>
+    @endforeach
+  </ol>
+</section>

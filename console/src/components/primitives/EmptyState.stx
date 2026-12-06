@@ -1,0 +1,7 @@
+<section class="waf-panel waf-empty-state" role="status">
+  <h2 class="waf-empty-title">{{ title }}</h2>
+  <p class="waf-muted waf-empty-description">{{ description }}</p>
+  @if(actionLabel && actionHref)
+    <a class="waf-btn waf-btn-primary" href="{{ actionHref }}">{{ actionLabel }}</a>
+  @endif
+</section>

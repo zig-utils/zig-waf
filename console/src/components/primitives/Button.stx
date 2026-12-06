@@ -1,0 +1,8 @@
+<button
+  type="{{ type || 'button' }}"
+  class="waf-btn waf-btn-{{ variant || 'secondary' }}"
+  @if(disabled) disabled @endif
+  @if(ariaLabel) aria-label="{{ ariaLabel }}" @endif
+>
+  {{ label }}
+</button>

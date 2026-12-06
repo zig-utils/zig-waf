@@ -1,0 +1,24 @@
+<section class="waf-auth-wrap" aria-labelledby="waf-login-heading">
+  <div class="waf-panel waf-auth-card">
+    <h1 id="waf-login-heading" class="waf-card-title">{{ heading || 'Sign in to zig-waf' }}</h1>
+    <p class="waf-muted waf-card-subtitle">{{ subtitle || 'Authenticate with local operator credentials or your organization OIDC provider.' }}</p>
+    @if(errorMessage)
+      <div class="waf-banner waf-banner-danger" role="alert">{{ errorMessage }}</div>
+    @endif
+    <form class="waf-form" method="post" action="/api/v1/auth/session" novalidate>
+      <div class="waf-field">
+        <label class="waf-label" for="waf-login-email">Email address</label>
+        <input id="waf-login-email" name="email" type="email" autocomplete="username" class="waf-input" required>
+      </div>
+      <div class="waf-field">
+        <label class="waf-label" for="waf-login-password">Password</label>
+        <input id="waf-login-password" name="password" type="password" autocomplete="current-password" class="waf-input" required>
+      </div>
+      <button type="submit" class="waf-btn waf-btn-primary">Sign in</button>
+    </form>
+    @if(oidcEnabled)
+      <div class="waf-divider" role="separator">or</div>
+      <a class="waf-btn waf-btn-secondary" href="{{ oidcAuthorizeUrl || '#' }}">Continue with {{ oidcDisplayName || 'OIDC SSO' }}</a>
+    @endif
+  </div>
+</section>

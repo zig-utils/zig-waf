@@ -1,0 +1,37 @@
+<div class="waf-shell" data-waf-theme="{{ theme || 'dark' }}">
+  <aside class="waf-sidebar" aria-label="Console navigation">
+    <div class="waf-brand">
+      <span class="waf-brand-mark" aria-hidden="true">ZW</span>
+      <div>
+        <strong class="waf-brand-title">{{ brandTitle || 'zig-waf' }}</strong>
+        <div class="waf-muted waf-brand-sub">{{ brandSubtitle || 'Operations console' }}</div>
+      </div>
+    </div>
+    <nav class="waf-nav" aria-label="Primary">
+      @foreach(navItems as item)
+        <a
+          class="waf-nav-link {{ activeRoute === item.id ? 'waf-nav-link-active' : '' }}"
+          href="{{ item.path }}"
+          aria-current="{{ activeRoute === item.id ? 'page' : 'false' }}"
+        >
+          <span>{{ item.label }}</span>
+          <kbd class="waf-kbd">{{ item.shortcut }}</kbd>
+        </a>
+      @endforeach
+    </nav>
+  </aside>
+  <div class="waf-shell-main">
+    <header class="waf-topbar">
+      <h1 class="waf-topbar-title">{{ pageTitle || 'Overview' }}</h1>
+      <div class="waf-topbar-actions">
+        <span class="waf-badge waf-badge-info">{{ identityLabel || 'Signed in' }}</span>
+      </div>
+    </header>
+    @if(sessionExpiringWarning)
+      <div class="waf-banner waf-banner-warn" role="status">{{ sessionExpiringWarning }}</div>
+    @endif
+    <main id="waf-main" class="waf-content">
+      {{ content || '' }}
+    </main>
+  </div>
+</div>

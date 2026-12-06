@@ -698,6 +698,29 @@
         "docs/console.md"
       ],
       "notes": "STX is installed through Pantry with local ~/Code/Tools/stx checkout opt-in and CI commit pinning. OpenAPI 3.1.0 src/api-v1.json generates the typed /api/v1 client. Build-time STX compilation fingerprints immutable assets, pre-compresses gzip and zstd, computes strict SHA-256 CSP hashes, and embeds read-only bytes in Zig so production binaries require no Bun or STX runtime."
+    },
+    {
+      "id": "console.design-system-shell-auth",
+      "area": "ui",
+      "name": "Accessible design system, application shell, local and OIDC auth, onboarding, and command palette",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/62",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/styles/tokens.css",
+        "console/src/components/primitives",
+        "console/src/components/shell",
+        "console/src/lib/theme.ts",
+        "console/src/lib/auth.ts",
+        "console/src/lib/bootstrap.ts",
+        "console/src/lib/navigation.ts",
+        "console/src/lib/command-palette.ts",
+        "console/src/lib/error-boundary.ts",
+        "console/test/shell-auth.test.ts"
+      ],
+      "notes": "WCAG AA light and dark palettes, responsive accessible STX primitives, local login validation, OIDC PKCE S256 challenge and state verification, 401 session-expiry recovery with safe return-path sanitization, 4-step bootstrap wizard, RBAC-gated navigation and Cmd+K command palette, and credential-redacting error boundaries."
     }
   ]
 }

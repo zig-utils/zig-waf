@@ -1,0 +1,10 @@
+<section class="waf-panel waf-error-boundary" role="alert" aria-live="assertive">
+  <div class="waf-error-header">
+    <span class="waf-badge waf-badge-danger">{{ code || 'error' }}</span>
+    <h2 class="waf-error-title">{{ title || 'Unexpected console error' }}</h2>
+  </div>
+  <p class="waf-muted">{{ message }}</p>
+  @if(detail)
+    <p class="waf-mono waf-error-detail">{{ detail }}</p>
+  @endif
+</section>

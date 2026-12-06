@@ -1,0 +1,15 @@
+<section class="waf-panel waf-card">
+  @if(title)
+    <header class="waf-card-header">
+      <div>
+        <h2 class="waf-card-title">{{ title }}</h2>
+        @if(subtitle)
+          <p class="waf-muted waf-card-subtitle">{{ subtitle }}</p>
+        @endif
+      </div>
+    </header>
+  @endif
+  <div class="waf-card-body">
+    {{ body || '' }}
+  </div>
+</section>
