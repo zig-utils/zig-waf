@@ -7,11 +7,11 @@ interface InheritedContext {
   warnings?: string[]
 }
 </script>
-<section class="waf-panel waf-card" aria-labelledby="waf-blast-title">
+<section class="waf-card waf-panel" aria-labelledby="waf-blast-title">
   <header class="waf-card-header">
     <div>
       <h2 id="waf-blast-title" class="waf-card-title">Blast radius preview</h2>
-      <p class="waf-muted waf-card-subtitle">{{ wouldSuppressCount || 0 }} of {{ totalEvaluated || 0 }} sampled events suppressed ({{ unaffectedCount || 0 }} unaffected)</p>
+      <p class="waf-card-subtitle waf-muted">{{ wouldSuppressCount || 0 }} of {{ totalEvaluated || 0 }} sampled events suppressed ({{ unaffectedCount || 0 }} unaffected)</p>
     </div>
     <span class="waf-badge waf-badge-{{ risk === 'high' ? 'danger' : risk === 'medium' ? 'warn' : 'ok' }}">{{ risk || 'low' }} risk</span>
   </header>

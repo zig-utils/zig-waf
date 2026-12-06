@@ -16,11 +16,11 @@ interface InheritedContext {
   }>
 }
 </script>
-<section class="waf-panel waf-card" aria-labelledby="waf-live-events-title">
+<section class="waf-card waf-panel" aria-labelledby="waf-live-events-title">
   <header class="waf-card-header">
     <div>
       <h2 id="waf-live-events-title" class="waf-card-title">Live security events</h2>
-      <p class="waf-muted waf-card-subtitle">{{ events ? events.length : 0 }} events shown{{ paused ? ' (stream paused)' : '' }}</p>
+      <p class="waf-card-subtitle waf-muted">{{ events ? events.length : 0 }} events shown{{ paused ? ' (stream paused)' : '' }}</p>
     </div>
     <span class="waf-badge {{ connected ? (paused ? 'waf-badge-warn' : 'waf-badge-ok') : 'waf-badge-danger' }}">
       {{ !connected ? 'Reconnecting' : paused ? 'Paused' : 'Streaming' }}

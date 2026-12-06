@@ -11,11 +11,11 @@ interface InheritedContext {
   }>
 }
 </script>
-<section class="waf-panel waf-card" aria-labelledby="waf-fleet-overview-title">
+<section class="waf-card waf-panel" aria-labelledby="waf-fleet-overview-title">
   <header class="waf-card-header">
     <div>
       <h2 id="waf-fleet-overview-title" class="waf-card-title">WAF fleet inventory</h2>
-      <p class="waf-muted waf-card-subtitle">{{ activeCount || 0 }} active, {{ retiredCount || 0 }} retired nodes</p>
+      <p class="waf-card-subtitle waf-muted">{{ activeCount || 0 }} active, {{ retiredCount || 0 }} retired nodes</p>
     </div>
   </header>
   @if(!nodes || nodes.length === 0)

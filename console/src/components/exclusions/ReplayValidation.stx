@@ -11,11 +11,11 @@ interface InheritedContext {
   }>
 }
 </script>
-<section class="waf-panel waf-card" aria-labelledby="waf-replay-title">
+<section class="waf-card waf-panel" aria-labelledby="waf-replay-title">
   <header class="waf-card-header">
     <div>
       <h2 id="waf-replay-title" class="waf-card-title">Replay validation</h2>
-      <p class="waf-muted waf-card-subtitle">{{ falsePositivesResolved || 0 }} false positives resolved, {{ truePositivesRegressed || 0 }} true-positive regressions</p>
+      <p class="waf-card-subtitle waf-muted">{{ falsePositivesResolved || 0 }} false positives resolved, {{ truePositivesRegressed || 0 }} true-positive regressions</p>
     </div>
     <span class="waf-badge {{ passed ? 'waf-badge-ok' : 'waf-badge-danger' }}">{{ passed ? 'Replay passed' : 'Regression detected' }}</span>
   </header>

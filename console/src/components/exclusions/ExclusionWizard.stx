@@ -8,11 +8,11 @@ interface InheritedContext {
   seclangPreview?: string
 }
 </script>
-<section class="waf-panel waf-card" aria-labelledby="waf-exclusion-wizard-title">
+<section class="waf-card waf-panel" aria-labelledby="waf-exclusion-wizard-title">
   <header class="waf-card-header">
     <div>
       <h2 id="waf-exclusion-wizard-title" class="waf-card-title">Event-driven exclusion wizard</h2>
-      <p class="waf-muted waf-card-subtitle">Create a narrow, reviewed exclusion for rule {{ ruleId || 'n/a' }} with blast-radius and replay checks.</p>
+      <p class="waf-card-subtitle waf-muted">Create a narrow, reviewed exclusion for rule {{ ruleId || 'n/a' }} with blast-radius and replay checks.</p>
     </div>
     <span class="waf-badge waf-badge-{{ risk === 'high' ? 'danger' : risk === 'medium' ? 'warn' : 'ok' }}">Risk: {{ risk || 'low' }}</span>
   </header>
@@ -35,6 +35,6 @@ interface InheritedContext {
     </div>
   </div>
   @if(seclangPreview)
-    <pre class="waf-surface-muted waf-mono" aria-label="Generated SecLang exclusion">{{ seclangPreview }}</pre>
+    <pre class="waf-mono waf-surface-muted" aria-label="Generated SecLang exclusion">{{ seclangPreview }}</pre>
   @endif
 </section>
