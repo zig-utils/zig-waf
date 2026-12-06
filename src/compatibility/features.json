@@ -872,6 +872,22 @@
         "console/test/admin-settings.test.ts"
       ],
       "notes": "Enforces admin RBAC and non-escalating bounded TTLs on API token issuance, HTTPS-only OIDC settings with non-admin defaults, mTLS certificate expiry classification, mandatory sensitive-header redaction, retention bounds, and HTTPS export sink checks."
+    },
+    {
+      "id": "fleet.enrollment-mtls-inventory",
+      "area": "fleet",
+      "name": "One-time node enrollment, short-lived Ed25519 X.509 mTLS rotation, revocation, replay prevention, and heartbeat inventory",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/50",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/fleet_nodes.zig",
+        "src/mtls_ca.zig",
+        "src/fleet.zig"
+      ],
+      "notes": "Single-use SHA-256-hashed enrollment tokens, pure-Zig Ed25519 X.509 v3 DER certificate issuance and verification with 60s..30d lifetimes, overlapping rotation cutovers, mandatory-reason immediate revocation, per-node nonce replay prevention, protocol version negotiation, capability bitsets, and heartbeat liveness inventory."
     }
   ]
 }
