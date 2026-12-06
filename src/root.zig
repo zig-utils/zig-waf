@@ -30,6 +30,7 @@ pub const plan = @import("plan.zig");
 pub const plugin = @import("plugin.zig");
 pub const plan_fuzz = @import("plan_fuzz.zig");
 pub const proxy_router = @import("proxy_router.zig");
+pub const spoe = @import("spoe.zig");
 pub const rule_config = @import("rule_config.zig");
 pub const rule_config_evidence = @import("rule_config_evidence.zig");
 pub const remote_rules = @import("remote_rules.zig");
@@ -98,6 +99,7 @@ test {
     _ = plan;
     _ = plan_fuzz;
     _ = proxy_router;
+    _ = spoe;
     _ = rule_config;
     _ = rule_config_evidence;
     _ = remote_rules;

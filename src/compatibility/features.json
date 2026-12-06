@@ -951,6 +951,22 @@
         "src/proxy_router.zig"
       ],
       "notes": "Smooth weighted round-robin across host/longest-prefix routes, active and passive health checks, closed/open/half-open circuit breakers, idempotent retry budgets, per-upstream and global backpressure caps, zero-downtime generation reload with automatic drain cleanup, and /healthz liveness plus /readyz readiness probes."
+    },
+    {
+      "id": "connector.haproxy-spoe",
+      "area": "connectors",
+      "name": "HAProxy SPOE v2.0 connector with framing, fragmentation, pipelining, variable mapping, actions, reconnect, and timeouts",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/48",
+      "modsecurity": false,
+      "coraza": true,
+      "crs_required": false,
+      "evidence": [
+        "src/spoe.zig",
+        "connectors/haproxy/zig-waf-spoe.cfg",
+        "docs/connectors/haproxy-spoe.md"
+      ],
+      "notes": "Pure-Zig SPOE v2.0 wire codec and stateful session supporting HELLO/DISCON negotiation, bounded multi-fragment reassembly across pipelined streams, ABORT and timeout expiration, exponential backoff reconnect policy, and five-phase WAF evaluation returning txn.zig_waf.* set-var actions."
     }
   ]
 }
