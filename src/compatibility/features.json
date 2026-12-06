@@ -840,6 +840,22 @@
         "console/test/observability.test.ts"
       ],
       "notes": "Bounded Prometheus text parser computing throughput, block rate, histogram p95/p99 latency, top rule hotspots, active node counts, and database pool utilization, plus HTTPS-enforcing alert rule and bounded silence validators."
+    },
+    {
+      "id": "console.rule-playground-replay",
+      "area": "ui",
+      "name": "Rule playground, synthetic transaction builder, phase trace, and before/after replay laboratory",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/69",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/playground.ts",
+        "console/src/components/playground/RulePlayground.stx",
+        "console/test/playground.test.ts"
+      ],
+      "notes": "Builds synthetic or captured HTTP transactions, runs detection-only SecLang simulations across Phases 1..5 with variable snapshots and latency cost estimates, and compares baseline vs candidate rulesets across replay corpora."
     }
   ]
 }

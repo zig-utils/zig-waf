@@ -1,0 +1,51 @@
+<script server>
+interface InheritedContext {
+  transactionId?: string
+  wouldBlock?: boolean
+  anomalyScore?: number
+  estimatedTotalMicros?: number
+  trace?: Array<{
+    phase: number
+    ruleId: number
+    variable: string
+    matched: boolean
+    action: string
+    estimatedMicros: number
+  }>
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-playground-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-playground-title" class="waf-card-title">Rule playground and phase trace</h2>
+      <p class="waf-card-subtitle waf-muted">Transaction {{ transactionId || 'synthetic' }} | Score {{ anomalyScore || 0 }} | Est. {{ estimatedTotalMicros || 0 }} us</p>
+    </div>
+    <span class="waf-badge {{ wouldBlock ? 'waf-badge-danger' : 'waf-badge-ok' }}">{{ wouldBlock ? 'Would block' : 'Would allow' }}</span>
+  </header>
+  @if(trace && trace.length > 0)
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Phase trace">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Rule</th>
+            <th>Variable</th>
+            <th>Result</th>
+            <th>Cost (us)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(trace as step)
+            <tr>
+              <td class="waf-mono">Phase {{ step.phase }}</td>
+              <td class="waf-mono">{{ step.ruleId }}</td>
+              <td class="waf-mono">{{ step.variable }}</td>
+              <td><span class="waf-badge {{ step.matched ? 'waf-badge-danger' : 'waf-badge-neutral' }}">{{ step.matched ? 'Matched' : 'No match' }}</span></td>
+              <td class="waf-mono">{{ step.estimatedMicros }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
