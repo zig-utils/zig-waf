@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.0 - 2026-12-06
+
+- feat(proxy): add weighted routing, health checks, circuit breakers, retry budgets, backpressure, reload, and drain (b782b49)
+- feat(xml): add multi-namespace XPath variables, DTD validation, encodings, and SecParseXmlIntoArgs (567b6bf)
+- ci(bench): run three-engine benchmark lab on CI (b808d52)
+- test(console): add E2E, a11y, visual, security, and performance suite (a84dbe6)
+- feat(console): build fleet overview, enrollment panel, node detail, maintenance, and bulk actions (5eb3921)
+- feat(fleet): add pure-Zig Ed25519 X.509 mTLS CA, DER verification, and node lifecycle directory (6588be4)
+
 ## v0.1.0 - 2026-12-06
 
 - chore(release): set zig-waf version to 0.1.0 (cfb081e)
