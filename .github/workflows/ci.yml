@@ -365,3 +365,69 @@ jobs:
           bun run check:client
           bun run check:assets
           bun test
+
+  # Three-engine comparative benchmark lab (#88): checks zig-waf against
+  # ModSecurity 3.0.16 and Coraza 3.7.0 on CRS 4.28.0 for decision agreement and
+  # records latency/memory artifacts. Fails on any engine error or mismatch.
+  benchmark-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: zig-waf
+      - uses: actions/checkout@v4
+        with:
+          repository: coreruleset/coreruleset
+          ref: 55b09f5acfd16413e7b31041100711ceb7adc89c
+          path: owasp-crs
+      - uses: actions/checkout@v4
+        with:
+          repository: owasp-modsecurity/ModSecurity
+          ref: 7ea9fefbe0ba409d8733b4d682c8c4c059cd028d
+          submodules: recursive
+          path: modsecurity
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0-dev.1857+3c46da14d
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: zig-waf/benchmarks/lab/coraza/go.mod
+          cache-dependency-path: zig-waf/benchmarks/lab/coraza/go.sum
+      - name: Install libmodsecurity build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake libtool pkg-config bison flex \
+            libpcre2-dev libxml2-dev libyajl-dev
+      - name: Cache libmodsecurity 3.0.16 install
+        id: modsecurity-cache
+        uses: actions/cache@v4
+        with:
+          path: modsecurity/install
+          key: modsecurity-3.0.16-${{ runner.os }}-7ea9fefbe0ba409d8733b4d682c8c4c059cd028d
+      - name: Build libmodsecurity 3.0.16
+        if: steps.modsecurity-cache.outputs.cache-hit != 'true'
+        working-directory: modsecurity
+        run: |
+          ./build.sh
+          ./configure --prefix="$PWD/install" \
+            --with-pcre2 --with-libxml --with-yajl \
+            --without-lua --without-maxmind --without-geoip \
+            --without-ssdeep --without-lmdb --without-curl
+          make -j"$(nproc)"
+          make install
+      - name: Run benchmark lab (zig-waf vs ModSecurity 3.0.16 vs Coraza 3.7.0)
+        working-directory: zig-waf
+        run: >-
+          zig build lab -Doptimize=ReleaseFast
+          -Dlab-crs=../owasp-crs
+          -Dlab-modsecurity=../modsecurity/install
+          -Dlab-zig-waf-version="$(git rev-parse --short HEAD)"
+      - name: Upload benchmark lab results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-lab-results
+          path: |
+            zig-waf/zig-out/lab/results.md
+            zig-waf/zig-out/lab/results.json
