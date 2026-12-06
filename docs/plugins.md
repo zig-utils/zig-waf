@@ -104,3 +104,11 @@ The callback returns `ZIG_WAF_OPERATOR_MATCH`, `ZIG_WAF_OPERATOR_NO_MATCH` or
 with `zig_waf_transaction_plugin_unavailable_count`. The names reach the compiler
 before the rules do, so an operator nothing registered is still a compile error. The
 details, including ownership, are in [`docs/c-abi.md`](c-abi.md#host-operators).
+
+## Built-in Guardian `@inspectFile` operator (`-Dguardian`)
+
+When built with `-Dguardian`, `zig-waf` provides `src/guardian_inspect.zig`
+linking `zig-anti-virus` (`zav`) directly in process for
+`SecRule FILES_TMPNAMES "@inspectFile guardian" ...` with explicit size and time
+budgets and atomic `.zavdb` reloads. Builds without `-Dguardian` remain
+byte-identical. See [`docs/guardian-inspectfile.md`](guardian-inspectfile.md).

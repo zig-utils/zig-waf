@@ -23,6 +23,12 @@
             .url = "https://registry.pantry.dev/zig/packages/zig-xml/0.1.0/tarball",
             .hash = "zig_xml-0.1.0-Lvy3xf5LAgCC-kxuVD2lwx7TBkfZiXvjUODcwSPLcVf-",
         },
+        // Only builds passing `-Dguardian` fetch and link zig-anti-virus (#76).
+        .zav = .{
+            .url = "https://github.com/zig-utils/zig-anti-virus/archive/refs/tags/v0.1.1.tar.gz",
+            .hash = "zig_anti_virus-0.1.1-4ZtxG8VeYAC02pFlIXTeBVf8qZflGspjLz5Ny-A4bnzI",
+            .lazy = true,
+        },
     },
     .paths = .{
         "README.md",

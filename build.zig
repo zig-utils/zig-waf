@@ -3,6 +3,7 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const enable_guardian = b.option(bool, "guardian", "Enable in-process Guardian @inspectFile operator linking zig-anti-virus (zav)") orelse false;
     const injection_dependency = b.dependency("injection", .{
         .target = target,
         .optimize = optimize,
@@ -292,6 +293,30 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_transformation_evidence_tests.step);
     test_step.dependOn(&run_transformation_differential_tests.step);
     test_step.dependOn(&run_operator_evidence_tests.step);
+
+    // Optional Guardian @inspectFile operator (#76). Builds without `-Dguardian`
+    // never touch the lazy `zav` dependency and remain byte-identical.
+    if (enable_guardian) {
+        if (b.lazyDependency("zav", .{
+            .target = target,
+            .optimize = optimize,
+        })) |zav_dependency| {
+            const guardian_module = b.addModule("guardian", .{
+                .root_source_file = b.path("src/guardian_inspect.zig"),
+                .target = target,
+                .optimize = optimize,
+                .link_libc = true,
+            });
+            guardian_module.addImport("waf", waf);
+            guardian_module.addImport("zav", zav_dependency.module("zav"));
+
+            const guardian_tests = b.addTest(.{ .root_module = guardian_module });
+            const run_guardian_tests = b.addRunArtifact(guardian_tests);
+            const guardian_test_step = b.step("guardian-test", "Run Guardian @inspectFile in-process zav operator tests");
+            guardian_test_step.dependOn(&run_guardian_tests.step);
+            test_step.dependOn(&run_guardian_tests.step);
+        }
+    }
 
     const check_step = b.step("check", "Compile libraries and executables");
     check_step.dependOn(&cli.step);

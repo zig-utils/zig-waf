@@ -775,6 +775,23 @@
         "console/test/events.test.ts"
       ],
       "notes": "Bounded incremental SSE parser with exponential reconnect backoff and Last-Event-ID tracking, pause-with-buffering stream state, multi-field filtering, phase-grouped rule match timelines, HTTP header and JSON secret redaction, node-local audit reference display, and event correlation."
+    },
+    {
+      "id": "operator.guardian-inspectfile",
+      "area": "operators",
+      "name": "In-process Guardian @inspectFile guardian operator linking zav behind -Dguardian",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/76",
+      "modsecurity": true,
+      "coraza": true,
+      "crs_required": false,
+      "evidence": [
+        "src/guardian_inspect.zig",
+        "build.zig",
+        "build.zig.zon",
+        "docs/guardian-inspectfile.md"
+      ],
+      "notes": "Optional lazy dependency on zig-anti-virus (zav) enabled only with -Dguardian; builds without -Dguardian remain byte-identical. Uses a shared reference-counted zav EngineHandle with atomic epoch-swap reloads and per-thread ScratchHandle, enforcing explicit max_file_bytes, max_scan_bytes, and max_scan_ns budgets that answer Outcome.unavailable and increment Transaction.pluginUnavailableCount() when exceeded."
     }
   ]
 }
