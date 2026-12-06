@@ -1,0 +1,34 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-fleet-overview-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-fleet-overview-title" class="waf-card-title">WAF fleet inventory</h2>
+      <p class="waf-muted waf-card-subtitle">{{ activeCount || 0 }} active, {{ retiredCount || 0 }} retired nodes</p>
+    </div>
+  </header>
+  @if(!nodes || nodes.length === 0)
+    <p class="waf-muted">No WAF nodes enrolled yet.</p>
+  @else
+    <table class="waf-table" aria-label="Enrolled WAF nodes">
+      <thead>
+        <tr>
+          <th>Node ID</th>
+          <th>Hostname</th>
+          <th>Engine version</th>
+          <th>Status</th>
+          <th>Last heartbeat</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach(nodes as node)
+          <tr>
+            <td class="waf-mono">{{ node.node_id }}</td>
+            <td>{{ node.hostname }}</td>
+            <td class="waf-mono">{{ node.version }}</td>
+            <td><span class="waf-badge {{ node.status === 'active' ? 'waf-badge-ok' : 'waf-badge-neutral' }}">{{ node.status }}</span></td>
+            <td class="waf-mono waf-muted">{{ node.last_seen_at || 'never' }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  @endif
+</section>

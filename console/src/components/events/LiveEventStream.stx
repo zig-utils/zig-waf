@@ -1,0 +1,43 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-live-events-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-live-events-title" class="waf-card-title">Live security events</h2>
+      <p class="waf-muted waf-card-subtitle">{{ events ? events.length : 0 }} events shown{{ paused ? ' (stream paused)' : '' }}</p>
+    </div>
+    <span class="waf-badge {{ connected ? (paused ? 'waf-badge-warn' : 'waf-badge-ok') : 'waf-badge-danger' }}">
+      {{ !connected ? 'Reconnecting' : paused ? 'Paused' : 'Streaming' }}
+    </span>
+  </header>
+  @if(!events || events.length === 0)
+    <p class="waf-muted">No matching security events in the current window.</p>
+  @else
+    <table class="waf-table" aria-label="Security events">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Node</th>
+          <th>Severity</th>
+          <th>Rule</th>
+          <th>Score</th>
+          <th>Action</th>
+          <th>Request</th>
+          <th>Client IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach(events as ev)
+          <tr>
+            <td class="waf-mono waf-muted">{{ ev.occurredAt }}</td>
+            <td class="waf-mono">{{ ev.site || ev.nodeId }}</td>
+            <td><span class="waf-badge waf-badge-{{ ev.severity === 'critical' || ev.severity === 'error' ? 'danger' : ev.severity === 'warning' ? 'warn' : 'info' }}">{{ ev.severity }}</span></td>
+            <td class="waf-mono">{{ ev.ruleId || 'n/a' }}</td>
+            <td>{{ ev.anomalyScore }}</td>
+            <td><span class="waf-badge {{ ev.action === 'blocked' ? 'waf-badge-danger' : 'waf-badge-warn' }}">{{ ev.action }}</span></td>
+            <td class="waf-mono">{{ ev.method }} {{ ev.uri }}</td>
+            <td class="waf-mono waf-muted">{{ ev.clientIp || 'n/a' }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  @endif
+</section>

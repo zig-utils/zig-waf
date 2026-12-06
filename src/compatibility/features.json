@@ -757,6 +757,24 @@
         "console/test/exclusions.test.ts"
       ],
       "notes": "Prefills least-privilege scoped exclusions directly from WAF events, rejects ReDoS patterns and SecLang directive injection, estimates historical blast radius and flags broad/global rules, validates false-positive resolution without true-positive regressions via replay, and emits escaped SecLang plus OpenAPI ExclusionRequest payloads."
+    },
+    {
+      "id": "console.live-events-transaction-detail",
+      "area": "ui",
+      "name": "Live SSE security event stream, filters, pause/reconnect, transaction detail, and redacted audit view",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/66",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/events.ts",
+        "console/src/components/events/LiveEventStream.stx",
+        "console/src/components/events/TransactionDetail.stx",
+        "console/src/components/fleet/FleetOverview.stx",
+        "console/test/events.test.ts"
+      ],
+      "notes": "Bounded incremental SSE parser with exponential reconnect backoff and Last-Event-ID tracking, pause-with-buffering stream state, multi-field filtering, phase-grouped rule match timelines, HTTP header and JSON secret redaction, node-local audit reference display, and event correlation."
     }
   ]
 }

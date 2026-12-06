@@ -1,0 +1,24 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-tx-detail-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-tx-detail-title" class="waf-card-title">Transaction {{ transactionId || id }}</h2>
+      <p class="waf-muted waf-card-subtitle">Node {{ nodeId }} | {{ method }} {{ uri }} | Score {{ anomalyScore || 0 }}</p>
+    </div>
+    <span class="waf-badge waf-badge-{{ severity === 'critical' || severity === 'error' ? 'danger' : 'warn' }}">{{ severity }}</span>
+  </header>
+  @if(phases && phases.length > 0)
+    <ol class="waf-stepper" aria-label="Matched evaluation phases">
+      @foreach(phases as group)
+        <li class="waf-step">
+          <strong>{{ group.label }}</strong>
+          @foreach(group.rules as rule)
+            <div class="waf-mono">Rule {{ rule.ruleId }} ({{ rule.matchedVariable }}): {{ rule.message }}</div>
+          @endforeach
+        </li>
+      @endforeach
+    </ol>
+  @endif
+  @if(nodeAuditRef)
+    <p class="waf-muted waf-mono">Node-local audit reference: {{ nodeAuditRef }}</p>
+  @endif
+</section>
