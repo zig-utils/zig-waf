@@ -1,0 +1,47 @@
+<script server>
+interface InheritedContext {
+  alerts?: Array<{
+    name: string
+    metric: string
+    threshold: number
+    silenced?: boolean
+    channel?: string
+  }>
+  failingChannels?: Array<{ name: string, lastError: string, retries: number }>
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-alerts-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-alerts-title" class="waf-card-title">Alerts, silences, and webhooks</h2>
+      <p class="waf-card-subtitle waf-muted">{{ alerts ? alerts.length : 0 }} rules | {{ failingChannels ? failingChannels.length : 0 }} failing channels</p>
+    </div>
+  </header>
+  @if(failingChannels && failingChannels.length > 0)
+    <div class="waf-banner waf-banner-danger" role="alert">{{ failingChannels.length }} webhook channel(s) are failing delivery.</div>
+  @endif
+  @if(alerts && alerts.length > 0)
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Configured alerts">
+        <thead>
+          <tr>
+            <th>Alert</th>
+            <th>Metric</th>
+            <th>Threshold</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(alerts as item)
+            <tr>
+              <td class="waf-mono">{{ item.name }}</td>
+              <td class="waf-mono">{{ item.metric }}</td>
+              <td>{{ item.threshold }}</td>
+              <td><span class="waf-badge {{ item.silenced ? 'waf-badge-warn' : 'waf-badge-ok' }}">{{ item.silenced ? 'Silenced' : 'Active' }}</span></td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>

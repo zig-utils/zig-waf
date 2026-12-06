@@ -1,0 +1,43 @@
+<script server>
+interface InheritedContext {
+  totalRequests?: number
+  blockedRequests?: number
+  blockRatePercent?: number
+  p95LatencyMs?: number | null
+  p99LatencyMs?: number | null
+  activeNodes?: number
+  dbPoolInUse?: number
+  dbPoolMax?: number
+  ruleHotspots?: Array<{ ruleId: string, hits: number }>
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-metrics-dashboard-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-metrics-dashboard-title" class="waf-card-title">Fleet telemetry and rule hotspots</h2>
+      <p class="waf-card-subtitle waf-muted">{{ totalRequests || 0 }} requests | {{ blockedRequests || 0 }} blocked ({{ blockRatePercent || 0 }}%) | {{ activeNodes || 0 }} active nodes</p>
+    </div>
+    <span class="waf-badge waf-badge-info">p99: {{ p99LatencyMs !== null && p99LatencyMs !== undefined ? `${p99LatencyMs} ms` : 'n/a' }}</span>
+  </header>
+  <p class="waf-muted">Database pool: {{ dbPoolInUse || 0 }} / {{ dbPoolMax || 0 }} connections</p>
+  @if(ruleHotspots && ruleHotspots.length > 0)
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Rule hotspots">
+        <thead>
+          <tr>
+            <th>Rule ID</th>
+            <th>Matches</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(ruleHotspots as spot)
+            <tr>
+              <td class="waf-mono">{{ spot.ruleId }}</td>
+              <td>{{ spot.hits }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>

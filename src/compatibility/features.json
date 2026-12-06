@@ -823,6 +823,23 @@
         "console/test/audits.test.ts"
       ],
       "notes": "Computes daily PostgreSQL partition windows with retention warnings, clamps cursor page sizes, enforces operator/admin RBAC on NDJSON/CSV exports with field projection allowlists, and verifies SHA-256 tamper-evident audit chains."
+    },
+    {
+      "id": "console.observability-alerts",
+      "area": "ui",
+      "name": "Prometheus telemetry dashboards, rule hotspots, alert rules, silences, and webhook administration",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/68",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/observability.ts",
+        "console/src/components/observability/MetricsDashboard.stx",
+        "console/src/components/observability/AlertsManager.stx",
+        "console/test/observability.test.ts"
+      ],
+      "notes": "Bounded Prometheus text parser computing throughput, block rate, histogram p95/p99 latency, top rule hotspots, active node counts, and database pool utilization, plus HTTPS-enforcing alert rule and bounded silence validators."
     }
   ]
 }

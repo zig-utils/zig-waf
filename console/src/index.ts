@@ -7,6 +7,7 @@ export * from './lib/error-boundary.ts'
 export * from './lib/events.ts'
 export * from './lib/exclusions.ts'
 export * from './lib/navigation.ts'
+export * from './lib/observability.ts'
 export * from './lib/seclang.ts'
 export * from './lib/theme.ts'
 
@@ -29,4 +30,6 @@ export const CONSOLE_COMPONENTS = {
   rolloutProgress: 'src/components/rulesets/RolloutProgress.stx',
   fleetOverview: 'src/components/fleet/FleetOverview.stx',
   auditSearch: 'src/components/audits/AuditSearch.stx',
+  metricsDashboard: 'src/components/observability/MetricsDashboard.stx',
+  alertsManager: 'src/components/observability/AlertsManager.stx',
 } as const
