@@ -1,0 +1,17 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-rollout-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-rollout-title" class="waf-card-title">Rollout: {{ policyName }} v{{ targetVersion }}</h2>
+      <p class="waf-muted waf-card-subtitle">{{ convergedNodes }}/{{ totalNodes }} converged ({{ percentComplete }}%), {{ driftedNodes }} drifted</p>
+    </div>
+    <span class="waf-badge {{ driftedNodes === 0 ? 'waf-badge-ok' : 'waf-badge-warn' }}">{{ driftedNodes === 0 ? 'Converged' : 'In progress' }}</span>
+  </header>
+  <ol class="waf-stepper" aria-label="Canary rollout stages">
+    @foreach(stages as stage)
+      <li class="waf-step">
+        <strong>{{ stage.stage }} ({{ stage.percentage }}%)</strong>
+        <p class="waf-muted">{{ stage.targetNodeIds.length }} target nodes</p>
+      </li>
+    @endforeach
+  </ol>
+</section>

@@ -1,0 +1,33 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-ruleset-editor-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-ruleset-editor-title" class="waf-card-title">{{ policyName || 'SecLang ruleset editor' }}</h2>
+      <p class="waf-muted waf-card-subtitle">Version {{ version || 1 }} | {{ ruleCount || 0 }} rules | {{ signed ? 'Ed25519 signed' : 'Unsigned draft' }}</p>
+    </div>
+    <span class="waf-badge {{ valid ? 'waf-badge-ok' : 'waf-badge-danger' }}">{{ valid ? 'Valid SecLang' : 'Diagnostics found' }}</span>
+  </header>
+  <label class="waf-label" for="waf-seclang-source">SecLang source</label>
+  <textarea id="waf-seclang-source" class="waf-textarea waf-mono" rows="14" spellcheck="false">{{ source || '' }}</textarea>
+  @if(diagnostics && diagnostics.length > 0)
+    <table class="waf-table" aria-label="SecLang diagnostics">
+      <thead>
+        <tr>
+          <th>Location</th>
+          <th>Severity</th>
+          <th>Code</th>
+          <th>Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach(diagnostics as diag)
+          <tr>
+            <td class="waf-mono">L{{ diag.line }}:{{ diag.column }}</td>
+            <td><span class="waf-badge {{ diag.severity === 'error' ? 'waf-badge-danger' : 'waf-badge-warn' }}">{{ diag.severity }}</span></td>
+            <td class="waf-mono">{{ diag.code }}</td>
+            <td>{{ diag.message }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  @endif
+</section>

@@ -1,0 +1,26 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-diff-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-diff-title" class="waf-card-title">Version diff: v{{ fromVersion }} to v{{ toVersion }}</h2>
+      <p class="waf-muted waf-card-subtitle">+{{ addedCount || 0 }} added, -{{ removedCount || 0 }} removed</p>
+    </div>
+  </header>
+  <table class="waf-table waf-mono" aria-label="Policy version diff">
+    <thead>
+      <tr>
+        <th>Old</th>
+        <th>New</th>
+        <th>Line</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach(lines as line)
+        <tr data-diff-kind="{{ line.kind }}">
+          <td>{{ line.oldLine || '' }}</td>
+          <td>{{ line.newLine || '' }}</td>
+          <td>{{ line.kind === 'added' ? '+' : line.kind === 'removed' ? '-' : ' ' }} {{ line.text }}</td>
+        </tr>
+      @endforeach
+    </tbody>
+  </table>
+</section>

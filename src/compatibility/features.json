@@ -721,6 +721,24 @@
         "console/test/shell-auth.test.ts"
       ],
       "notes": "WCAG AA light and dark palettes, responsive accessible STX primitives, local login validation, OIDC PKCE S256 challenge and state verification, 401 session-expiry recovery with safe return-path sanitization, 4-step bootstrap wizard, RBAC-gated navigation and Cmd+K command palette, and credential-redacting error boundaries."
+    },
+    {
+      "id": "console.rulesets-authoring-rollout",
+      "area": "ui",
+      "name": "SecLang ruleset editor, diagnostics, completion, version diff, signing, canary rollout, and rollback",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/64",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/seclang.ts",
+        "console/src/components/rulesets/RulesetEditor.stx",
+        "console/src/components/rulesets/VersionDiff.stx",
+        "console/src/components/rulesets/RolloutProgress.stx",
+        "console/test/rulesets.test.ts"
+      ],
+      "notes": "Bounded SecLang validator with line/column diagnostics (duplicate rule IDs, invalid phases, unclosed quotes, unknown directives), context-aware completions, deterministic LCS version diffs with added/removed rule IDs, canary wave planning, drift convergence summaries, and previous-version rollback selection."
     }
   ]
 }

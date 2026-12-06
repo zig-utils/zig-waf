@@ -4,6 +4,7 @@ export * from './lib/bootstrap.ts'
 export * from './lib/command-palette.ts'
 export * from './lib/error-boundary.ts'
 export * from './lib/navigation.ts'
+export * from './lib/seclang.ts'
 export * from './lib/theme.ts'
 
 export const CONSOLE_PACKAGE_NAME = '@zig-utils/waf-console' as const
