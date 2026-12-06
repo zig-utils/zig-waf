@@ -906,6 +906,20 @@
         "console/test/fleet.test.ts"
       ],
       "notes": "Classifies healthy, stale, retired, drifted, and maintenance nodes; validates bounded HTTPS one-time enrollment token drafts and env-var CLI commands; enforces RBAC and audit rationale on bulk fleet actions while skipping retired nodes."
+    },
+    {
+      "id": "console.e2e-a11y-security-perf",
+      "area": "ui",
+      "name": "UI E2E, WCAG AA accessibility, visual/token parity, security, and bundle performance test suite",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/71",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/test/e2e-a11y-security-perf.test.ts"
+      ],
+      "notes": "Exercises live HTTP serving of embedded zstd/CSP/ETag assets plus /api/v1 workflows end to end, audits ARIA labels/landmarks and WCAG AA contrast across all STX components, enforces strict CSP and anti-injection/redaction invariants, and gates compressed bundle budgets (< 32 KiB) and sub-100ms client parse/diff/SSE latencies."
     }
   ]
 }
