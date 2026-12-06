@@ -1,0 +1,18 @@
+<script server>
+interface InheritedContext {
+  label?: string
+  ttlSeconds?: number
+  command?: string
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-enroll-panel-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-enroll-panel-title" class="waf-card-title">Enroll a WAF node</h2>
+      <p class="waf-card-subtitle waf-muted">One-time token ({{ ttlSeconds || 900 }}s TTL) bound to label {{ label || 'edge-node' }}.</p>
+    </div>
+  </header>
+  @if(command)
+    <pre class="waf-mono waf-surface-muted" aria-label="Node enrollment command">{{ command }}</pre>
+  @endif
+</section>

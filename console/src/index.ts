@@ -7,6 +7,7 @@ export * from './lib/command-palette.ts'
 export * from './lib/error-boundary.ts'
 export * from './lib/events.ts'
 export * from './lib/exclusions.ts'
+export * from './lib/fleet.ts'
 export * from './lib/navigation.ts'
 export * from './lib/observability.ts'
 export * from './lib/playground.ts'
@@ -31,6 +32,8 @@ export const CONSOLE_COMPONENTS = {
   versionDiff: 'src/components/rulesets/VersionDiff.stx',
   rolloutProgress: 'src/components/rulesets/RolloutProgress.stx',
   fleetOverview: 'src/components/fleet/FleetOverview.stx',
+  nodeDetail: 'src/components/fleet/NodeDetail.stx',
+  enrollmentPanel: 'src/components/fleet/EnrollmentPanel.stx',
   auditSearch: 'src/components/audits/AuditSearch.stx',
   metricsDashboard: 'src/components/observability/MetricsDashboard.stx',
   alertsManager: 'src/components/observability/AlertsManager.stx',

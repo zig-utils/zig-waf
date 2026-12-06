@@ -1,0 +1,49 @@
+<script server>
+interface InheritedContext {
+  nodeId?: string
+  hostname?: string
+  version?: string
+  liveness?: string
+  maintenance?: boolean
+  drifted?: boolean
+  lastSeenAt?: string | null
+  certificates?: Array<{ fingerprint: string, status: string, daysRemaining: number }>
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-node-detail-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-node-detail-title" class="waf-card-title">Node {{ hostname || nodeId }}</h2>
+      <p class="waf-card-subtitle waf-muted">ID {{ nodeId }} | Engine {{ version || '0.1.0' }} | Last heartbeat {{ lastSeenAt || 'never' }}</p>
+    </div>
+    <span class="waf-badge {{ liveness === 'healthy' ? 'waf-badge-ok' : liveness === 'stale' ? 'waf-badge-warn' : 'waf-badge-neutral' }}">{{ liveness || 'unknown' }}</span>
+  </header>
+  @if(maintenance)
+    <div class="waf-banner waf-banner-warn" role="status">Node is in maintenance mode and excluded from automated rollout promotion.</div>
+  @endif
+  @if(drifted)
+    <div class="waf-banner waf-banner-danger" role="alert">Policy drift detected: running version differs from assigned rollout target.</div>
+  @endif
+  @if(certificates && certificates.length > 0)
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Node certificates">
+        <thead>
+          <tr>
+            <th>Fingerprint</th>
+            <th>Status</th>
+            <th>Days left</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(certificates as cert)
+            <tr>
+              <td class="waf-mono">{{ cert.fingerprint }}</td>
+              <td><span class="waf-badge {{ cert.status === 'healthy' ? 'waf-badge-ok' : 'waf-badge-warn' }}">{{ cert.status }}</span></td>
+              <td class="waf-mono">{{ cert.daysRemaining }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>

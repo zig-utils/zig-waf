@@ -888,6 +888,24 @@
         "src/fleet.zig"
       ],
       "notes": "Single-use SHA-256-hashed enrollment tokens, pure-Zig Ed25519 X.509 v3 DER certificate issuance and verification with 60s..30d lifetimes, overlapping rotation cutovers, mandatory-reason immediate revocation, per-node nonce replay prevention, protocol version negotiation, capability bitsets, and heartbeat liveness inventory."
+    },
+    {
+      "id": "console.fleet-enrollment-node-detail",
+      "area": "ui",
+      "name": "Fleet overview, one-time node enrollment, node detail, maintenance, and bulk fleet actions",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/63",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/fleet.ts",
+        "console/src/components/fleet/FleetOverview.stx",
+        "console/src/components/fleet/NodeDetail.stx",
+        "console/src/components/fleet/EnrollmentPanel.stx",
+        "console/test/fleet.test.ts"
+      ],
+      "notes": "Classifies healthy, stale, retired, drifted, and maintenance nodes; validates bounded HTTPS one-time enrollment token drafts and env-var CLI commands; enforces RBAC and audit rationale on bulk fleet actions while skipping retired nodes."
     }
   ]
 }
