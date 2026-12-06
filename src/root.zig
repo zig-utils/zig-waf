@@ -1,6 +1,6 @@
 //! High-performance, embeddable web application firewall engine.
 
-pub const version = "0.0.0-dev";
+pub const version = "0.1.0";
 pub const compatibility = @import("compatibility.zig");
 pub const action_config = @import("action_config.zig");
 pub const action_evidence = @import("action_evidence.zig");
