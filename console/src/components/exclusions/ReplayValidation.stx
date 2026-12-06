@@ -1,0 +1,29 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-replay-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-replay-title" class="waf-card-title">Replay validation</h2>
+      <p class="waf-muted waf-card-subtitle">{{ falsePositivesResolved || 0 }} false positives resolved, {{ truePositivesRegressed || 0 }} true-positive regressions</p>
+    </div>
+    <span class="waf-badge {{ passed ? 'waf-badge-ok' : 'waf-badge-danger' }}">{{ passed ? 'Replay passed' : 'Regression detected' }}</span>
+  </header>
+  <table class="waf-table" aria-label="Replay validation samples">
+    <thead>
+      <tr>
+        <th>Sample</th>
+        <th>Expected</th>
+        <th>Suppressed</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach(outcomes as item)
+        <tr>
+          <td>{{ item.label }}</td>
+          <td class="waf-mono">{{ item.expected }}</td>
+          <td>{{ item.suppressed ? 'Yes' : 'No' }}</td>
+          <td><span class="waf-badge {{ item.passed ? 'waf-badge-ok' : 'waf-badge-danger' }}">{{ item.passed ? 'Pass' : 'Fail' }}</span></td>
+        </tr>
+      @endforeach
+    </tbody>
+  </table>
+</section>

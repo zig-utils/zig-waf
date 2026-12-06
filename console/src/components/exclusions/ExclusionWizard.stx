@@ -1,0 +1,30 @@
+<section class="waf-panel waf-card" aria-labelledby="waf-exclusion-wizard-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-exclusion-wizard-title" class="waf-card-title">Event-driven exclusion wizard</h2>
+      <p class="waf-muted waf-card-subtitle">Create a narrow, reviewed exclusion for rule {{ ruleId || 'n/a' }} with blast-radius and replay checks.</p>
+    </div>
+    <span class="waf-badge waf-badge-{{ risk === 'high' ? 'danger' : risk === 'medium' ? 'warn' : 'ok' }}">Risk: {{ risk || 'low' }}</span>
+  </header>
+  <div class="waf-form">
+    <div class="waf-field">
+      <label class="waf-label" for="waf-excl-rule">Rule ID</label>
+      <input id="waf-excl-rule" type="number" class="waf-input" value="{{ ruleId || '' }}">
+    </div>
+    <div class="waf-field">
+      <label class="waf-label" for="waf-excl-target">Target variable</label>
+      <input id="waf-excl-target" type="text" class="waf-input waf-mono" value="{{ target || '' }}" placeholder="ARGS:body">
+    </div>
+    <div class="waf-field">
+      <label class="waf-label" for="waf-excl-path">Anchored path regex</label>
+      <input id="waf-excl-path" type="text" class="waf-input waf-mono" value="{{ pathPattern || '' }}" placeholder="^/api/editor$">
+    </div>
+    <div class="waf-field">
+      <label class="waf-label" for="waf-excl-reason">Review rationale</label>
+      <input id="waf-excl-reason" type="text" class="waf-input" value="{{ reason || '' }}" placeholder="Document why this false positive is safe to scope">
+    </div>
+  </div>
+  @if(seclangPreview)
+    <pre class="waf-surface-muted waf-mono" aria-label="Generated SecLang exclusion">{{ seclangPreview }}</pre>
+  @endif
+</section>

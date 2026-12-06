@@ -739,6 +739,24 @@
         "console/test/rulesets.test.ts"
       ],
       "notes": "Bounded SecLang validator with line/column diagnostics (duplicate rule IDs, invalid phases, unclosed quotes, unknown directives), context-aware completions, deterministic LCS version diffs with added/removed rule IDs, canary wave planning, drift convergence summaries, and previous-version rollback selection."
+    },
+    {
+      "id": "console.exclusion-wizard",
+      "area": "ui",
+      "name": "Event-driven scoped exclusion wizard with blast radius preview and replay validation",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/65",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/exclusions.ts",
+        "console/src/components/exclusions/ExclusionWizard.stx",
+        "console/src/components/exclusions/BlastRadiusPreview.stx",
+        "console/src/components/exclusions/ReplayValidation.stx",
+        "console/test/exclusions.test.ts"
+      ],
+      "notes": "Prefills least-privilege scoped exclusions directly from WAF events, rejects ReDoS patterns and SecLang directive injection, estimates historical blast radius and flags broad/global rules, validates false-positive resolution without true-positive regressions via replay, and emits escaped SecLang plus OpenAPI ExclusionRequest payloads."
     }
   ]
 }
