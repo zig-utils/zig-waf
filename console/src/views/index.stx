@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" data-waf-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ stylesheetHref }}">
+</head>
+<body class="waf-console-body">
+  <a class="waf-skip-link" href="#waf-main">Skip to content</a>
+  <div id="waf-console-root" data-api-base="{{ apiBase }}" data-console-version="{{ consoleVersion }}">
+    <noscript>
+      <main id="waf-main" style="max-width:48rem;margin:2rem auto;padding:1.5rem">
+        <div class="waf-panel" style="padding:1.5rem">
+          <h1>{{ title }}</h1>
+          <p class="waf-muted">JavaScript is required to operate the interactive zig-waf console. The control-plane API remains available at <code>{{ apiBase }}</code>.</p>
+        </div>
+      </main>
+    </noscript>
+  </div>
+  <script type="module" src="{{ scriptHref }}"></script>
+</body>
+</html>

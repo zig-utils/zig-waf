@@ -1,0 +1,30 @@
+{
+  "name": "@zig-utils/waf-console",
+  "version": "0.1.0",
+  "description": "Reusable STX operations console, typed /api/v1 client, and embedded-asset pipeline for zig-waf.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zig-utils/zig-waf.git",
+    "directory": "console"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api/client.ts",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./components/*": "./src/components/*",
+    "./lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "generate:client": "bun scripts/generate-client.ts",
+    "check:client": "bun scripts/generate-client.ts --check",
+    "build": "bun scripts/build-assets.ts",
+    "check:assets": "bun scripts/build-assets.ts --check",
+    "check:pin": "bun scripts/check-pin.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@stacksjs/stx": "0.2.1017"
+  }
+}

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en" data-waf-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="stx-build" content="3d838e99-ccf13683">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>zig-waf operations console</title>
+  <link rel="stylesheet" href="/assets/console.3d838e998c13.css">
+<style data-stx-cloak>[x-cloak]{display:none !important}[data-stx-component-wrapper]:not([stx-hydrate]){display:contents}</style>
+<style data-css="generated">
+/* stx role tokens — override any of these to re-theme by meaning. */
+:root {
+  --stx-fg: oklch(20.5% 0 0);
+  --stx-fg-strong: oklch(37.1% 0 0);
+  --stx-fg-muted: oklch(43.9% 0 0);
+  --stx-fg-soft: oklch(55.6% 0 0);
+  --stx-fg-subtle: oklch(70.8% 0 0);
+  --stx-surface: oklch(98.5% 0 0);
+  --stx-surface-raised: oklch(97% 0 0);
+  --stx-surface-sunken: oklch(92.2% 0 0);
+  --stx-panel: #fff;
+  --stx-field: #fff;
+  --stx-page: oklch(98.5% 0 0);
+  --stx-content: #fff;
+  --stx-surface-hover: oklch(97% 0 0);
+  --stx-surface-raised-hover: oklch(92.2% 0 0);
+  --stx-surface-sunken-hover: oklch(87% 0 0);
+  --stx-field-hover: oklch(98.5% 0 0);
+  --stx-link: oklch(62.3% 0.214 259.815);
+  --stx-link-hover: oklch(54.6% 0.245 262.881);
+  --stx-inverse: oklch(20.5% 0 0);
+  --stx-inverse-ink: #fff;
+  --stx-line: oklch(92.2% 0 0);
+  --stx-line-strong: oklch(87% 0 0);
+  --stx-line-hover: oklch(70.8% 0 0);
+  --stx-accent: oklch(54.6% 0.245 262.881);
+  --stx-info: oklch(60.9% 0.126 221.723);
+  --stx-danger: oklch(57.7% 0.245 27.325);
+  --stx-success: oklch(62.7% 0.194 149.214);
+  --stx-warning: oklch(68.1% 0.162 75.834);
+  --stx-accent-solid: oklch(62.3% 0.214 259.815);
+  --stx-info-solid: oklch(71.5% 0.143 215.221);
+  --stx-danger-solid: oklch(63.7% 0.237 25.331);
+  --stx-success-solid: oklch(72.3% 0.219 149.579);
+  --stx-warning-solid: oklch(79.5% 0.184 86.047);
+  --stx-accent-solid-hover: oklch(54.6% 0.245 262.881);
+  --stx-info-solid-hover: oklch(60.9% 0.126 221.723);
+  --stx-danger-solid-hover: oklch(57.7% 0.245 27.325);
+  --stx-success-solid-hover: oklch(62.7% 0.194 149.214);
+  --stx-warning-solid-hover: oklch(68.1% 0.162 75.834);
+  --stx-accent-ink: #fff;
+  --stx-info-ink: oklch(20.5% 0 0);
+  --stx-danger-ink: #fff;
+  --stx-success-ink: oklch(20.5% 0 0);
+  --stx-warning-ink: oklch(20.5% 0 0);
+  --stx-accent-soft: oklch(93.2% 0.032 255.585);
+  --stx-accent-soft-ink: oklch(42.4% 0.199 265.638);
+  --stx-info-soft: oklch(95.6% 0.045 203.388);
+  --stx-info-soft-ink: oklch(45% 0.085 224.283);
+  --stx-danger-soft: oklch(93.6% 0.032 17.717);
+  --stx-danger-soft-ink: oklch(44.4% 0.177 26.899);
+  --stx-success-soft: oklch(96.2% 0.044 156.743);
+  --stx-success-soft-ink: oklch(44.8% 0.119 151.328);
+  --stx-warning-soft: oklch(97.3% 0.071 103.193);
+  --stx-warning-soft-ink: oklch(47.6% 0.114 61.907);
+  --stx-secondary: oklch(55.8% 0.288 302.321);
+  --stx-secondary-solid: oklch(62.7% 0.265 303.9);
+  --stx-secondary-solid-hover: oklch(55.8% 0.288 302.321);
+  --stx-secondary-ink: #fff;
+  --stx-secondary-soft: oklch(94.6% 0.033 307.174);
+  --stx-secondary-soft-ink: oklch(43.8% 0.218 303.724);
+  --stx-danger-fg: oklch(39.6% 0.141 25.723);
+  --stx-danger-fg-subtle: oklch(80.8% 0.114 19.571);
+  --stx-danger-line: oklch(80.8% 0.114 19.571);
+  --stx-danger-focus: oklch(63.7% 0.237 25.331);
+}
+.dark {
+  --stx-fg: oklch(97% 0 0);
+  --stx-fg-strong: oklch(87% 0 0);
+  --stx-fg-muted: oklch(70.8% 0 0);
+  --stx-fg-soft: oklch(70.8% 0 0);
+  --stx-fg-subtle: oklch(55.6% 0 0);
+  --stx-surface: oklch(26.9% 0 0);
+  --stx-surface-raised: oklch(37.1% 0 0);
+  --stx-surface-sunken: oklch(37.1% 0 0);
+  --stx-panel: oklch(26.9% 0 0);
+  --stx-field: oklch(37.1% 0 0);
+  --stx-page: oklch(20.5% 0 0);
+  --stx-content: oklch(20.5% 0 0);
+  --stx-surface-hover: oklch(37.1% 0 0);
+  --stx-surface-raised-hover: oklch(43.9% 0 0);
+  --stx-surface-sunken-hover: oklch(43.9% 0 0);
+  --stx-field-hover: oklch(43.9% 0 0);
+  --stx-link: oklch(70.7% 0.165 254.624);
+  --stx-link-hover: oklch(80.9% 0.105 251.813);
+  --stx-inverse: oklch(37.1% 0 0);
+  --stx-inverse-ink: #fff;
+  --stx-line: oklch(37.1% 0 0);
+  --stx-line-strong: oklch(43.9% 0 0);
+  --stx-line-hover: oklch(55.6% 0 0);
+  --stx-accent: oklch(70.7% 0.165 254.624);
+  --stx-info: oklch(78.9% 0.154 211.53);
+  --stx-danger: oklch(70.4% 0.191 22.216);
+  --stx-success: oklch(79.2% 0.209 151.711);
+  --stx-warning: oklch(85.2% 0.199 91.936);
+  --stx-accent-solid: oklch(54.6% 0.245 262.881);
+  --stx-info-solid: oklch(60.9% 0.126 221.723);
+  --stx-danger-solid: oklch(57.7% 0.245 27.325);
+  --stx-success-solid: oklch(62.7% 0.194 149.214);
+  --stx-warning-solid: oklch(68.1% 0.162 75.834);
+  --stx-accent-solid-hover: oklch(48.8% 0.243 264.376);
+  --stx-info-solid-hover: oklch(52% 0.105 223.128);
+  --stx-danger-solid-hover: oklch(50.5% 0.213 27.518);
+  --stx-success-solid-hover: oklch(52.7% 0.154 150.069);
+  --stx-warning-solid-hover: oklch(55.4% 0.135 66.442);
+  --stx-accent-ink: #fff;
+  --stx-info-ink: oklch(20.5% 0 0);
+  --stx-danger-ink: #fff;
+  --stx-success-ink: oklch(20.5% 0 0);
+  --stx-warning-ink: oklch(20.5% 0 0);
+  --stx-accent-soft: oklch(37.9% 0.146 265.522);
+  --stx-accent-soft-ink: oklch(88.2% 0.059 254.128);
+  --stx-info-soft: oklch(39.8% 0.07 227.392);
+  --stx-info-soft-ink: oklch(91.7% 0.08 205.041);
+  --stx-danger-soft: oklch(39.6% 0.141 25.723);
+  --stx-danger-soft-ink: oklch(88.5% 0.062 18.334);
+  --stx-success-soft: oklch(39.3% 0.095 152.535);
+  --stx-success-soft-ink: oklch(92.5% 0.084 155.995);
+  --stx-warning-soft: oklch(42.1% 0.095 57.708);
+  --stx-warning-soft-ink: oklch(94.5% 0.129 101.54);
+  --stx-secondary: oklch(71.4% 0.203 305.504);
+  --stx-secondary-solid: oklch(55.8% 0.288 302.321);
+  --stx-secondary-solid-hover: oklch(49.6% 0.265 301.924);
+  --stx-secondary-ink: #fff;
+  --stx-secondary-soft: oklch(38.1% 0.176 304.987);
+  --stx-secondary-soft-ink: oklch(90.2% 0.063 306.703);
+  --stx-danger-fg: oklch(80.8% 0.114 19.571);
+  --stx-danger-fg-subtle: oklch(63.7% 0.237 25.331);
+  --stx-danger-line: oklch(57.7% 0.245 27.325);
+  --stx-danger-focus: oklch(70.4% 0.191 22.216);
+}
+/* stx shape tokens — a radius by what the thing is. */
+:root {
+  --stx-radius-control: 0.375rem;
+  --stx-radius-panel: 0.5rem;
+  --stx-radius-pill: 9999px;
+}
+/* stx density tokens — how much room a control or a table cell takes. */
+:root {
+  --stx-control-px: 1rem;
+  --stx-control-py: 0.5rem;
+  --stx-control-text: 1rem;
+  --stx-control-leading: 1.5rem;
+  --stx-cell-px: 1.5rem;
+  --stx-cell-py: 1rem;
+  --stx-cell-text: 0.875rem;
+  --stx-cell-leading: 1.25rem;
+  --stx-cell-head-py: 0.75rem;
+  --stx-cell-head-text: 0.75rem;
+  --stx-cell-head-leading: 1rem;
+}
+@layer tc-base {
+/*
+! Tailwind CSS Preflight | MIT License | https://tailwindcss.com
+*/
+
+/*
+  The fallback is a neutral grey, not currentColor.
+
+  currentColor makes every border whose colour was never set take the TEXT
+  colour, which is near-black on a light page and near-white on a dark one.
+  That is never what an author means by a divider: the divide-* and
+  border-width utilities set a width and no colour, so a plain divide-y
+  rendered as a heavy black rule instead of a hairline.
+
+  It also punished the obvious workaround. Setting border-color on a parent
+  does not reach divide-* children, because divide targets
+  "> :not([hidden]) ~ :not([hidden])" and the child declaration from this
+  block wins.
+
+  Tailwind preflight resolves this the same way (its default is gray-200).
+  --border-color stays the escape hatch: set it once on :root, or per
+  theme, and every uncoloured border follows.
+*/
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--border-color, #e5e7eb);
+}
+
+::before,
+::after {
+  --tc-content: '';
+}
+
+html,
+:host {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -moz-tab-size: 4;
+  tab-size: 4;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  line-height: inherit;
+}
+
+hr {
+  height: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  font-size: 1em;
+}
+
+small {
+  font-size: 80%;
+}
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+table {
+  text-indent: 0;
+  border-color: var(--border-color, inherit);
+  border-collapse: collapse;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+
+:-moz-focusring {
+  outline: auto;
+}
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+progress {
+  vertical-align: baseline;
+}
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+[type='search'] {
+  -webkit-appearance: textfield;
+  outline-offset: -2px;
+}
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button;
+  font: inherit;
+}
+
+summary {
+  display: list-item;
+}
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+dialog {
+  padding: 0;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1;
+  color: color-mix(in oklab, currentColor 50%, transparent);
+}
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: default;
+}
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+[hidden] {
+  display: none;
+}
+}
+</style>
+</head>
+<body class="waf-console-body">
+  <a class="waf-skip-link" href="#waf-main">Skip to content</a>
+  <div id="waf-console-root" data-api-base="/api/v1" data-console-version="0.1.0">
+    <noscript>
+      <main id="waf-main" style="max-width:48rem;margin:2rem auto;padding:1.5rem">
+        <div class="waf-panel" style="padding:1.5rem">
+          <h1>zig-waf operations console</h1>
+          <p class="waf-muted">JavaScript is required to operate the interactive zig-waf console. The control-plane API remains available at <code>/api/v1</code>.</p>
+        </div>
+      </main>
+    </noscript>
+  </div>
+  <script type="module" src="/assets/console.ccf13683bf63.js"></script>
+</body>
+</html>

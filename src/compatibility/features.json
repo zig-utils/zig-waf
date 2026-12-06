@@ -678,6 +678,26 @@
         "src/audit_writer.zig"
       ],
       "notes": "Serial, concurrent (ModSecurity layout), and callback writers over an I/O-free Sink the host owns. A bounded DeliveryQueue sits between production and delivery so the request path never waits on a log destination; it is bounded in records and bytes, stops draining at the first failure rather than reordering or skipping, backs off exponentially with a ceiling, and counts every record as delivered, dropped, or still queued. Rotation and file lifetime stay with the host, which owns the files."
+    },
+    {
+      "id": "console.stx-embedded-pipeline",
+      "area": "ui",
+      "name": "STX local-link, Pantry-pinned CI, typed /api/v1 client, and embedded Zig asset pipeline",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/61",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/package.json",
+        "console/stx.pin.json",
+        "console/scripts/generate-client.ts",
+        "console/scripts/build-assets.ts",
+        "console/test/pipeline.test.ts",
+        "src/console_assets.zig",
+        "docs/console.md"
+      ],
+      "notes": "STX is installed through Pantry with local ~/Code/Tools/stx checkout opt-in and CI commit pinning. OpenAPI 3.1.0 src/api-v1.json generates the typed /api/v1 client. Build-time STX compilation fingerprints immutable assets, pre-compresses gzip and zstd, computes strict SHA-256 CSP hashes, and embeds read-only bytes in Zig so production binaries require no Bun or STX runtime."
     }
   ]
 }

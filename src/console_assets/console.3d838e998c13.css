@@ -1,0 +1,229 @@
+/* zig-waf operations console design tokens (light + dark, WCAG AA contrast).
+ * Shared between standalone zig-wafd embedded assets and host integrations such as Guardian.
+ */
+:root,
+[data-waf-theme="light"] {
+  --waf-bg: #f8fafc;
+  --waf-surface: #ffffff;
+  --waf-surface-muted: #f1f5f9;
+  --waf-border: #cbd5e1;
+  --waf-border-strong: #94a3b8;
+  --waf-text: #0f172a;
+  --waf-text-muted: #475569;
+  --waf-accent: #1d4ed8;
+  --waf-accent-hover: #1e40af;
+  --waf-accent-contrast: #ffffff;
+  --waf-ok-bg: #dcfce7;
+  --waf-ok-text: #166534;
+  --waf-warn-bg: #fef3c7;
+  --waf-warn-text: #92400e;
+  --waf-danger-bg: #fee2e2;
+  --waf-danger-text: #991b1b;
+  --waf-info-bg: #dbeafe;
+  --waf-info-text: #1e40af;
+  --waf-focus-ring: #2563eb;
+  --waf-radius-sm: 6px;
+  --waf-radius-md: 10px;
+  --waf-radius-lg: 14px;
+  --waf-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --waf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-waf-theme="dark"],
+.dark {
+  --waf-bg: #0b1120;
+  --waf-surface: #111827;
+  --waf-surface-muted: #1e293b;
+  --waf-border: #334155;
+  --waf-border-strong: #475569;
+  --waf-text: #f8fafc;
+  --waf-text-muted: #94a3b8;
+  --waf-accent: #3b82f6;
+  --waf-accent-hover: #60a5fa;
+  --waf-accent-contrast: #0b1120;
+  --waf-ok-bg: #052e16;
+  --waf-ok-text: #86efac;
+  --waf-warn-bg: #451a03;
+  --waf-warn-text: #fcd34d;
+  --waf-danger-bg: #450a0a;
+  --waf-danger-text: #fca5a5;
+  --waf-info-bg: #172554;
+  --waf-info-text: #93c5fd;
+  --waf-focus-ring: #60a5fa;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body.waf-console-body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--waf-bg);
+  color: var(--waf-text);
+  font-family: var(--waf-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.waf-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--waf-accent);
+  color: var(--waf-accent-contrast);
+  border-radius: var(--waf-radius-sm);
+  z-index: 100;
+}
+
+.waf-skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.waf-panel {
+  background: var(--waf-surface);
+  border: 1px solid var(--waf-border);
+  border-radius: var(--waf-radius-md);
+}
+
+.waf-surface-muted {
+  background: var(--waf-surface-muted);
+  border: 1px solid var(--waf-border);
+  border-radius: var(--waf-radius-sm);
+}
+
+.waf-muted {
+  color: var(--waf-text-muted);
+}
+
+.waf-mono {
+  font-family: var(--waf-font-mono);
+}
+
+.waf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--waf-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.waf-btn:focus-visible,
+.waf-input:focus-visible,
+.waf-select:focus-visible,
+.waf-textarea:focus-visible {
+  outline: 2px solid var(--waf-focus-ring);
+  outline-offset: 2px;
+}
+
+.waf-btn-primary {
+  background: var(--waf-accent);
+  color: var(--waf-accent-contrast);
+}
+
+.waf-btn-primary:hover:not(:disabled) {
+  background: var(--waf-accent-hover);
+}
+
+.waf-btn-secondary {
+  background: var(--waf-surface);
+  color: var(--waf-text);
+  border-color: var(--waf-border);
+}
+
+.waf-btn-secondary:hover:not(:disabled) {
+  background: var(--waf-surface-muted);
+}
+
+.waf-btn-danger {
+  background: var(--waf-danger-bg);
+  color: var(--waf-danger-text);
+  border-color: var(--waf-danger-text);
+}
+
+.waf-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.waf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.waf-badge-ok {
+  background: var(--waf-ok-bg);
+  color: var(--waf-ok-text);
+}
+
+.waf-badge-warn {
+  background: var(--waf-warn-bg);
+  color: var(--waf-warn-text);
+}
+
+.waf-badge-danger {
+  background: var(--waf-danger-bg);
+  color: var(--waf-danger-text);
+}
+
+.waf-badge-info {
+  background: var(--waf-info-bg);
+  color: var(--waf-info-text);
+}
+
+.waf-badge-neutral {
+  background: var(--waf-surface-muted);
+  color: var(--waf-text-muted);
+}
+
+.waf-input,
+.waf-select,
+.waf-textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--waf-text);
+  background: var(--waf-surface);
+  border: 1px solid var(--waf-border);
+  border-radius: var(--waf-radius-sm);
+}
+
+.waf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.waf-table th {
+  text-align: left;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--waf-text-muted);
+  border-bottom: 1px solid var(--waf-border);
+  background: var(--waf-surface-muted);
+}
+
+.waf-table td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--waf-border);
+  vertical-align: top;
+}

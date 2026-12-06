@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "stx": {
+    "package": "@stacksjs/stx",
+    "pantry_version": "0.2.1017",
+    "ci_repository": "stacksjs/stx",
+    "ci_commit": "38b8e9bfd8079dd3987427894b74608bf4d47876",
+    "local_checkout_default": "~/Code/Tools/stx"
+  },
+  "openapi": {
+    "spec_path": "../src/api-v1.json",
+    "generated_client_path": "src/api/client.ts"
+  },
+  "embedded_assets": {
+    "dist_dir": "dist",
+    "zig_asset_dir": "../src/console_assets",
+    "zig_manifest_path": "../src/console_assets_generated.zig"
+  }
+}

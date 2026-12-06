@@ -343,3 +343,25 @@ jobs:
         run: |
           export LD_LIBRARY_PATH="$(find pantry -maxdepth 4 -type d -name lib | tr '\n' ':')$LD_LIBRARY_PATH"
           zig build pg-test
+
+  console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: zig-waf
+      - uses: oven-sh/setup-bun@v2
+      - name: Install Pantry 0.11.212
+        env:
+          PANTRY_VERSION: 0.11.212
+        run: curl -fsSL https://pantry.dev | bash
+      - name: Install STX through Pantry
+        working-directory: zig-waf/console
+        run: ~/.local/bin/pantry install
+      - name: Verify STX pin, OpenAPI client, embedded assets, and console tests
+        working-directory: zig-waf/console
+        run: |
+          bun run check:pin
+          bun run check:client
+          bun run check:assets
+          bun test

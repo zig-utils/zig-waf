@@ -7,6 +7,7 @@ pub const action_evidence = @import("action_evidence.zig");
 pub const action_fuzz = @import("action_fuzz.zig");
 pub const body_fuzz = @import("body_fuzz.zig");
 pub const api = @import("api.zig");
+pub const console_assets = @import("console_assets.zig");
 pub const authz = @import("authz.zig");
 pub const audit_fuzz = @import("audit_fuzz.zig");
 pub const storage_fuzz = @import("storage_fuzz.zig");
@@ -76,6 +77,7 @@ test {
     _ = action_fuzz;
     _ = body_fuzz;
     _ = api;
+    _ = console_assets;
     _ = authz;
     _ = audit_fuzz;
     _ = storage_fuzz;
