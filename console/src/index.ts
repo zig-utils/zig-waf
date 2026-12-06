@@ -1,4 +1,5 @@
 export * from './api/client.ts'
+export * from './lib/admin-settings.ts'
 export * from './lib/audits.ts'
 export * from './lib/auth.ts'
 export * from './lib/bootstrap.ts'
@@ -34,4 +35,5 @@ export const CONSOLE_COMPONENTS = {
   metricsDashboard: 'src/components/observability/MetricsDashboard.stx',
   alertsManager: 'src/components/observability/AlertsManager.stx',
   rulePlayground: 'src/components/playground/RulePlayground.stx',
+  adminSettings: 'src/components/settings/AdminSettings.stx',
 } as const

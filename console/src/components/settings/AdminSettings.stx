@@ -1,0 +1,52 @@
+<script server>
+interface InheritedContext {
+  usersCount?: number
+  oidcEnabled?: boolean
+  rotationDueCount?: number
+  auditRetentionDays?: number
+  postgresVersion?: string
+  postgresHealthy?: boolean
+  certificates?: Array<{
+    nodeId: string
+    fingerprint: string
+    status: string
+    daysRemaining: number
+  }>
+}
+</script>
+<section class="waf-card waf-panel" aria-labelledby="waf-admin-settings-title">
+  <header class="waf-card-header">
+    <div>
+      <h2 id="waf-admin-settings-title" class="waf-card-title">Control-plane administration and settings</h2>
+      <p class="waf-card-subtitle waf-muted">{{ usersCount || 0 }} users | OIDC {{ oidcEnabled ? 'enabled' : 'disabled' }} | Retention {{ auditRetentionDays || 90 }} days</p>
+    </div>
+    <span class="waf-badge {{ postgresHealthy ? 'waf-badge-ok' : 'waf-badge-danger' }}">PostgreSQL {{ postgresVersion || '18' }}: {{ postgresHealthy ? 'Healthy' : 'Degraded' }}</span>
+  </header>
+  @if(rotationDueCount && rotationDueCount > 0)
+    <div class="waf-banner waf-banner-warn" role="status">{{ rotationDueCount }} node certificate(s) due for rotation or expired.</div>
+  @endif
+  @if(certificates && certificates.length > 0)
+    <div class="waf-table-wrap">
+      <table class="waf-table" aria-label="Node mTLS certificates">
+        <thead>
+          <tr>
+            <th>Node</th>
+            <th>Fingerprint</th>
+            <th>Status</th>
+            <th>Days remaining</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(certificates as cert)
+            <tr>
+              <td class="waf-mono">{{ cert.nodeId }}</td>
+              <td class="waf-mono">{{ cert.fingerprint }}</td>
+              <td><span class="waf-badge {{ cert.status === 'healthy' ? 'waf-badge-ok' : cert.status === 'rotation_due' ? 'waf-badge-warn' : 'waf-badge-danger' }}">{{ cert.status }}</span></td>
+              <td class="waf-mono">{{ cert.daysRemaining }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>

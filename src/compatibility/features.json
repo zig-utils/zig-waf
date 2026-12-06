@@ -856,6 +856,22 @@
         "console/test/playground.test.ts"
       ],
       "notes": "Builds synthetic or captured HTTP transactions, runs detection-only SecLang simulations across Phases 1..5 with variable snapshots and latency cost estimates, and compares baseline vs candidate rulesets across replay corpora."
+    },
+    {
+      "id": "console.admin-settings",
+      "area": "ui",
+      "name": "Users, roles, OIDC, API tokens, mTLS certificates, PostgreSQL, and retention settings",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/70",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "console/src/lib/admin-settings.ts",
+        "console/src/components/settings/AdminSettings.stx",
+        "console/test/admin-settings.test.ts"
+      ],
+      "notes": "Enforces admin RBAC and non-escalating bounded TTLs on API token issuance, HTTPS-only OIDC settings with non-admin defaults, mTLS certificate expiry classification, mandatory sensitive-header redaction, retention bounds, and HTTPS export sink checks."
     }
   ]
 }
