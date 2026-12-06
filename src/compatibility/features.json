@@ -920,6 +920,23 @@
         "console/test/e2e-a11y-security-perf.test.ts"
       ],
       "notes": "Exercises live HTTP serving of embedded zstd/CSP/ETag assets plus /api/v1 workflows end to end, audits ARIA labels/landmarks and WCAG AA contrast across all STX components, enforces strict CSP and anti-injection/redaction invariants, and gates compressed bundle budgets (< 32 KiB) and sub-100ms client parse/diff/SSE latencies."
+    },
+    {
+      "id": "xml.xpath-xsd-dtd",
+      "area": "http",
+      "name": "XML, multi-namespace XPath with variables, XSD/DTD validation, encodings, and hardened libxml2 adapter",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/28",
+      "modsecurity": true,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/xml2.zig",
+        "src/xml2_includes.h",
+        "src/engine.zig",
+        "src/directives.zig"
+      ],
+      "notes": "Isolated Pantry-managed libxml2 adapter with global external-entity refusal, zero network/DTD loading on parse, billion-laughs immunity, bounded XPath result counts/bytes, multi-namespace and XPath variable bindings, XSD schema and DTD validation, UTF-8/ISO-8859-1/UTF-16LE encoding support, plus SecParseXmlIntoArgs projection into ARGS_POST."
     }
   ]
 }

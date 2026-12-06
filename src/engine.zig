@@ -145,6 +145,12 @@ pub const Config = struct {
     /// twice per rule is a real cost on a hot path, and a number nobody looks at is
     /// not worth paying for on every request.
     rule_timing: bool = false,
+    /// Mirrors `SecParseXmlIntoArgs`: when enabled, XML element text/CDATA values are
+    /// also projected into `ARGS_POST` under the element's local name.
+    parse_xml_into_args: bool = false,
+    /// Mirrors `SecXmlExternalEntity`: always defaults to false (external entities
+    /// and DTD fetches refused).
+    xml_external_entity: bool = false,
 };
 
 pub const InterventionCapabilities = struct {
@@ -2389,29 +2395,58 @@ pub const Transaction = struct {
         defer reader.deinit();
         var scratch: std.ArrayList(u8) = .empty;
         defer scratch.deinit(self.waf.allocator);
+        var current_element: []const u8 = "";
         while (try reader.next()) |event| {
             switch (event) {
-                .open, .self_closing => |element| {
+                .open => |element| {
+                    current_element = xmlLocalName(element.name);
                     for (element.attributes) |attr| {
                         scratch.clearRetainingCapacity();
                         try xml.decodeInto(&scratch, self.waf.allocator, attr.value);
                         try self.collection_variables.add(.xml, "//@*", scratch.items, source);
                     }
                 },
+                .self_closing => |element| {
+                    for (element.attributes) |attr| {
+                        scratch.clearRetainingCapacity();
+                        try xml.decodeInto(&scratch, self.waf.allocator, attr.value);
+                        try self.collection_variables.add(.xml, "//@*", scratch.items, source);
+                    }
+                },
+                .close => {
+                    current_element = "";
+                },
                 .text => |raw| {
                     scratch.clearRetainingCapacity();
                     try xml.decodeInto(&scratch, self.waf.allocator, raw);
                     const trimmed = std.mem.trim(u8, scratch.items, " \t\r\n");
-                    if (trimmed.len != 0) try self.collection_variables.add(.xml, "/*", trimmed, source);
+                    if (trimmed.len != 0) {
+                        try self.collection_variables.add(.xml, "/*", trimmed, source);
+                        if (self.waf.config.parse_xml_into_args and current_element.len != 0) {
+                            try self.addArgument(.body, current_element, trimmed, source);
+                        }
+                    }
                 },
                 .cdata => |raw| {
                     // CDATA is literal — no entity decoding, matching Go's decoder.
                     const trimmed = std.mem.trim(u8, raw, " \t\r\n");
-                    if (trimmed.len != 0) try self.collection_variables.add(.xml, "/*", trimmed, source);
+                    if (trimmed.len != 0) {
+                        try self.collection_variables.add(.xml, "/*", trimmed, source);
+                        if (self.waf.config.parse_xml_into_args and current_element.len != 0) {
+                            try self.addArgument(.body, current_element, trimmed, source);
+                        }
+                    }
                 },
                 else => {},
             }
         }
+    }
+
+    fn xmlLocalName(name: []const u8) []const u8 {
+        if (std.mem.lastIndexOfScalar(u8, name, ':')) |colon| {
+            if (colon + 1 < name.len) return name[colon + 1 ..];
+        }
+        return name;
     }
 
     pub fn addResponseHeader(self: *Transaction, name: []const u8, value: []const u8) TransactionError!void {
@@ -5166,6 +5201,37 @@ test "an XML body populates XML://@* and XML:/* with decoded content" {
     }
     try std.testing.expect(saw_amp);
     try std.testing.expect(saw_cdata);
+}
+
+test "parse_xml_into_args projects namespaced XML element text into ARGS_POST" {
+    const input =
+        \\SecRule REQUEST_HEADERS:Content-Type "@contains xml" "id:101,phase:1,pass,nolog,ctl:requestBodyProcessor=XML"
+    ;
+    var parsed = try seclang.parser.parseBytes(std.testing.allocator, "xml-args.conf", input, .{}, .{});
+    defer parsed.deinit();
+    var documents = [_]seclang.parser.Document{parsed.document};
+    const plan = try compiled_plan.compile(std.testing.allocator, &parsed.registry, &documents, .{});
+    defer plan.deinit();
+
+    var builder = Builder.init(std.testing.allocator);
+    builder.config.parse_xml_into_args = true;
+    builder.setRetainedPlan(plan);
+    const waf = try builder.build();
+    defer waf.deinit() catch unreachable;
+
+    var tx = waf.newTransaction();
+    defer tx.deinit();
+    try tx.processConnection("192.0.2.1", 1234, "198.51.100.1", 443);
+    try tx.processUri("/soap", "POST", "HTTP/1.1");
+    try tx.addRequestHeader("Content-Type", "application/xml");
+    try tx.processRequestHeaders();
+    try tx.writeRequestBody(
+        \\<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><app:cmd>select 1</app:cmd></soap:Body></soap:Envelope>
+    );
+    try tx.processRequestBody();
+
+    try std.testing.expectEqualStrings("select 1", (try tx.collectionFirst(.args_post, "cmd")).?.value);
+    try std.testing.expect(!waf.config.xml_external_entity);
 }
 
 test "serializeAuditLog snapshots the transaction into the serial and JSON formats" {

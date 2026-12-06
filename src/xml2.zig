@@ -47,7 +47,19 @@ pub const Error = error{
     ResultTooLarge,
     /// The schema itself is not valid.
     InvalidSchema,
+    /// The DTD itself is not valid.
+    InvalidDtd,
     OutOfMemory,
+};
+
+pub const NamespaceBinding = struct {
+    prefix: [:0]const u8,
+    uri: [:0]const u8,
+};
+
+pub const XPathVariable = struct {
+    name: [:0]const u8,
+    value: [:0]const u8,
 };
 
 /// How much a single evaluation may produce. XPath over attacker-controlled input can
@@ -132,6 +144,13 @@ pub const Document = struct {
     /// Parse `bytes`. The document is treated as hostile: no entity is resolved, no
     /// DTD is loaded, and nothing is fetched.
     pub fn parse(bytes: []const u8, limits: Limits) Error!Document {
+        return parseWithEncoding(bytes, null, limits);
+    }
+
+    /// Parse `bytes` with an optional explicit character encoding (e.g. `"UTF-8"`,
+    /// `"UTF-16LE"`, `"ISO-8859-1"`). When `encoding` is null, libxml2 detects the
+    /// encoding from the BOM and XML declaration.
+    pub fn parseWithEncoding(bytes: []const u8, encoding: ?[:0]const u8, limits: Limits) Error!Document {
         if (bytes.len > limits.max_document_bytes) return error.MalformedDocument;
         harden();
         // A null base URL, so a relative reference in the document has nothing to
@@ -140,7 +159,7 @@ pub const Document = struct {
             bytes.ptr,
             std.math.cast(c_int, bytes.len) orelse return error.MalformedDocument,
             null,
-            null,
+            if (encoding) |enc| enc.ptr else null,
             parseOptions(),
         ) orelse return error.MalformedDocument;
         return .{ .doc = doc, .limits = limits };
@@ -158,8 +177,44 @@ pub const Document = struct {
     /// fails with `ResultTooLarge` rather than allocating without limit, because the
     /// document's author is not the person who should decide the WAF's memory use.
     pub fn xpath(self: *const Document, allocator: std.mem.Allocator, expression: [:0]const u8) Error![][]u8 {
+        return self.xpathEval(allocator, expression, &.{}, &.{});
+    }
+
+    /// Register a single namespace prefix and evaluate `expression`.
+    pub fn xpathNamespaced(
+        self: *const Document,
+        allocator: std.mem.Allocator,
+        expression: [:0]const u8,
+        prefix: [:0]const u8,
+        uri: [:0]const u8,
+    ) Error![][]u8 {
+        return self.xpathEval(allocator, expression, &.{.{ .prefix = prefix, .uri = uri }}, &.{});
+    }
+
+    /// Evaluate an XPath 1.0 expression with explicit namespace prefix bindings and
+    /// string XPath variables (`$name`), bounded by `Limits`.
+    pub fn xpathEval(
+        self: *const Document,
+        allocator: std.mem.Allocator,
+        expression: [:0]const u8,
+        namespaces: []const NamespaceBinding,
+        variables: []const XPathVariable,
+    ) Error![][]u8 {
         const context = c.xmlXPathNewContext(self.doc) orelse return error.OutOfMemory;
         defer c.xmlXPathFreeContext(context);
+
+        for (namespaces) |ns| {
+            if (c.xmlXPathRegisterNs(context, ns.prefix.ptr, ns.uri.ptr) != 0) {
+                return error.InvalidExpression;
+            }
+        }
+        for (variables) |v| {
+            const val = c.xmlXPathNewCString(v.value.ptr) orelse return error.OutOfMemory;
+            if (c.xmlXPathRegisterVariable(context, v.name.ptr, val) != 0) {
+                c.xmlXPathFreeObject(val);
+                return error.InvalidExpression;
+            }
+        }
 
         const object = c.xmlXPathEvalExpression(expression.ptr, context) orelse return error.InvalidExpression;
         defer c.xmlXPathFreeObject(object);
@@ -211,49 +266,6 @@ pub const Document = struct {
         return results.toOwnedSlice(allocator);
     }
 
-    /// Register a namespace prefix for subsequent expressions on this document.
-    ///
-    /// XPath 1.0 has no notion of a default namespace, so an expression over a
-    /// namespaced document must bind a prefix explicitly. Without this, a rule
-    /// targeting `//soap:Body` silently selects nothing — which for a WAF means a rule
-    /// that appears to be enforcing and is not.
-    pub fn xpathNamespaced(
-        self: *const Document,
-        allocator: std.mem.Allocator,
-        expression: [:0]const u8,
-        prefix: [:0]const u8,
-        uri: [:0]const u8,
-    ) Error![][]u8 {
-        const context = c.xmlXPathNewContext(self.doc) orelse return error.OutOfMemory;
-        defer c.xmlXPathFreeContext(context);
-        if (c.xmlXPathRegisterNs(context, prefix.ptr, uri.ptr) != 0) return error.InvalidExpression;
-
-        const object = c.xmlXPathEvalExpression(expression.ptr, context) orelse return error.InvalidExpression;
-        defer c.xmlXPathFreeObject(object);
-
-        const set = object.*.nodesetval orelse return error.NoResult;
-        const count: usize = @intCast(@max(set.*.nodeNr, 0));
-        if (count == 0) return error.NoResult;
-        if (count > self.limits.max_results) return error.ResultTooLarge;
-
-        var results: std.ArrayList([]u8) = .empty;
-        errdefer {
-            for (results.items) |item| allocator.free(item);
-            results.deinit(allocator);
-        }
-        var total: usize = 0;
-        for (0..count) |index| {
-            const content = c.xmlNodeGetContent(set.*.nodeTab[index]) orelse continue;
-            defer c.xmlFree.?(content);
-            const text = std.mem.span(content);
-            total += text.len;
-            if (total > self.limits.max_result_bytes) return error.ResultTooLarge;
-            try results.append(allocator, try allocator.dupe(u8, text));
-        }
-        if (results.items.len == 0) return error.NoResult;
-        return results.toOwnedSlice(allocator);
-    }
-
     /// Whether the document satisfies an XSD schema (`@validateSchema`).
     ///
     /// Returns false for an invalid document rather than an error, because "does not
@@ -274,6 +286,32 @@ pub const Document = struct {
         defer c.xmlSchemaFreeValidCtxt(validator);
 
         return c.xmlSchemaValidateDoc(validator, self.doc) == 0;
+    }
+
+    /// Whether the document satisfies a DTD (`@validateDTD`).
+    ///
+    /// Returns false when the document does not conform to the DTD, and `InvalidDtd`
+    /// when the operator-supplied DTD itself fails to parse. External entity fetches
+    /// remain refused globally via `harden()`.
+    pub fn validatesAgainstDtd(self: *const Document, dtd_bytes: []const u8) Error!bool {
+        harden();
+        if (dtd_bytes.len == 0) return error.InvalidDtd;
+        const len = std.math.cast(c_int, dtd_bytes.len) orelse return error.InvalidDtd;
+        const input_buf = c.xmlParserInputBufferCreateMem(
+            dtd_bytes.ptr,
+            len,
+            c.XML_CHAR_ENCODING_UTF8,
+        ) orelse return error.InvalidDtd;
+        // xmlIOParseDTD consumes and frees input_buf on both success and failure.
+        const dtd = c.xmlIOParseDTD(null, input_buf, c.XML_CHAR_ENCODING_UTF8) orelse return error.InvalidDtd;
+        defer c.xmlFreeDtd(dtd);
+
+        const vctxt = c.xmlNewValidCtxt() orelse return error.OutOfMemory;
+        defer c.xmlFreeValidCtxt(vctxt);
+        vctxt.*.@"error" = null;
+        vctxt.*.warning = null;
+
+        return c.xmlValidateDtd(vctxt, self.doc, dtd) == 1;
     }
 };
 
@@ -473,4 +511,86 @@ test "schema validation answers about the document and errors about the schema" 
     // An unusable schema is the operator's mistake, so it is an error rather than a
     // quiet "does not validate" that would look like the request was at fault.
     try testing.expectError(error.InvalidSchema, valid.validatesAgainstSchema("<xs:schema"));
+}
+
+test "multi-namespace XPath and XPath variables select values safely" {
+    var document = try Document.parse(
+        \\<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+        \\               xmlns:app="https://example.invalid/orders">
+        \\  <soap:Body>
+        \\    <app:Order id="A-100"><app:Item sku="X1">alpha</app:Item><app:Item sku="X2">beta</app:Item></app:Order>
+        \\  </soap:Body>
+        \\</soap:Envelope>
+    , .{});
+    defer document.deinit();
+
+    const namespaces = [_]NamespaceBinding{
+        .{ .prefix = "s", .uri = "http://schemas.xmlsoap.org/soap/envelope/" },
+        .{ .prefix = "o", .uri = "https://example.invalid/orders" },
+    };
+    const vars = [_]XPathVariable{
+        .{ .name = "targetSku", .value = "X2" },
+    };
+
+    const matched = try document.xpathEval(
+        testing.allocator,
+        "//s:Body/o:Order/o:Item[@sku=$targetSku]/text()",
+        &namespaces,
+        &vars,
+    );
+    defer freeAll(testing.allocator, matched);
+    try testing.expectEqual(@as(usize, 1), matched.len);
+    try testing.expectEqualStrings("beta", matched[0]);
+}
+
+test "DTD validation accepts conforming documents, rejects non-conforming ones, and errors on invalid DTDs" {
+    const dtd =
+        \\<!ELEMENT order (item+)>
+        \\<!ELEMENT item (#PCDATA)>
+        \\<!ATTLIST order id CDATA #REQUIRED>
+    ;
+
+    var valid = try Document.parse("<order id=\"7\"><item>widget</item></order>", .{});
+    defer valid.deinit();
+    try testing.expect(try valid.validatesAgainstDtd(dtd));
+
+    var missing_attr = try Document.parse("<order><item>widget</item></order>", .{});
+    defer missing_attr.deinit();
+    try testing.expect(!(try missing_attr.validatesAgainstDtd(dtd)));
+
+    var wrong_child = try Document.parse("<order id=\"7\"><bogus/></order>", .{});
+    defer wrong_child.deinit();
+    try testing.expect(!(try wrong_child.validatesAgainstDtd(dtd)));
+
+    try testing.expectError(error.InvalidDtd, valid.validatesAgainstDtd("<!ELEMENT broken"));
+    try testing.expectError(error.InvalidDtd, valid.validatesAgainstDtd(""));
+}
+
+test "XML encodings: UTF-8, ISO-8859-1 declaration, and UTF-16LE with BOM parse accurately" {
+    // ISO-8859-1 encoded cafe (0xE9 = e-acute) converts cleanly to UTF-8 in the DOM.
+    const latin1 = "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><msg>caf\xe9</msg>";
+    var latin1_doc = try Document.parse(latin1, .{});
+    defer latin1_doc.deinit();
+    const latin1_vals = try latin1_doc.xpath(testing.allocator, "//msg/text()");
+    defer freeAll(testing.allocator, latin1_vals);
+    try testing.expectEqualStrings("caf\xc3\xa9", latin1_vals[0]);
+
+    // UTF-16LE with BOM (0xFF 0xFE) for "<r>ok</r>".
+    const utf16le = [_]u8{
+        0xff, 0xfe,
+        '<',  0,
+        'r',  0,
+        '>',  0,
+        'o',  0,
+        'k',  0,
+        '<',  0,
+        '/',  0,
+        'r',  0,
+        '>',  0,
+    };
+    var utf16_doc = try Document.parseWithEncoding(&utf16le, "UTF-16LE", .{});
+    defer utf16_doc.deinit();
+    const utf16_vals = try utf16_doc.xpath(testing.allocator, "//r/text()");
+    defer freeAll(testing.allocator, utf16_vals);
+    try testing.expectEqualStrings("ok", utf16_vals[0]);
 }
