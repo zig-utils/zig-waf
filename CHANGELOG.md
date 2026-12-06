@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0 - 2026-12-06
+
+- feat(connectors): ship Nginx, Caddy, and Envoy proxy-WASM connectors (b95cc17)
+- feat(spoe): implement HAProxy SPOE v2.0 connector (f133c33)
+
 ## v0.2.0 - 2026-12-06
 
 - feat(proxy): add weighted routing, health checks, circuit breakers, retry budgets, backpressure, reload, and drain (b782b49)
