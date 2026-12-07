@@ -1,6 +1,6 @@
 {
   "name": "zig-waf",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A stable-union ModSecurity/Coraza-compatible web application firewall engine in Zig.",
   "license": "MIT",
   "repository": {

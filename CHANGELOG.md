@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0 - 2026-12-06
+
+- feat(http2,compat): add HTTP/2 adapter and STS/ModSecurity/Coraza compatibility suites (9c60ff3)
+
 ## v0.3.0 - 2026-12-06
 
 - feat(connectors): ship Nginx, Caddy, and Envoy proxy-WASM connectors (b95cc17)
