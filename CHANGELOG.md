@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0 - 2026-12-06
+
+- feat(crs,engine): reach 100 percent OWASP CRS 4.28.0 FTW and multiphase compatibility (3f4fd56)
+
 ## v0.4.0 - 2026-12-06
 
 - feat(http2,compat): add HTTP/2 adapter and STS/ModSecurity/Coraza compatibility suites (9c60ff3)
