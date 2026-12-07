@@ -30,6 +30,7 @@ pub const plan = @import("plan.zig");
 pub const plugin = @import("plugin.zig");
 pub const plan_fuzz = @import("plan_fuzz.zig");
 pub const proxy_router = @import("proxy_router.zig");
+pub const http2 = @import("http2.zig");
 pub const connector_nginx = @import("connector_nginx.zig");
 pub const connector_caddy = @import("connector_caddy.zig");
 pub const proxy_wasm = @import("proxy_wasm.zig");
@@ -102,6 +103,7 @@ test {
     _ = plan;
     _ = plan_fuzz;
     _ = proxy_router;
+    _ = http2;
     _ = connector_nginx;
     _ = connector_caddy;
     _ = proxy_wasm;

@@ -137,6 +137,30 @@ pub fn build(b: *std.Build) void {
     operator_evidence_module.addImport("waf", waf);
     const operator_evidence_tests = b.addTest(.{ .root_module = operator_evidence_module });
     const run_operator_evidence_tests = b.addRunArtifact(operator_evidence_tests);
+    const sts_suite_module = b.createModule(.{
+        .root_source_file = b.path("tests/sts_suite.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    sts_suite_module.addImport("waf", waf);
+    const sts_suite_tests = b.addTest(.{ .root_module = sts_suite_module });
+    const run_sts_suite_tests = b.addRunArtifact(sts_suite_tests);
+    const modsec_diff_module = b.createModule(.{
+        .root_source_file = b.path("tests/modsecurity_differential.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    modsec_diff_module.addImport("waf", waf);
+    const modsec_diff_tests = b.addTest(.{ .root_module = modsec_diff_module });
+    const run_modsec_diff_tests = b.addRunArtifact(modsec_diff_tests);
+    const coraza_diff_module = b.createModule(.{
+        .root_source_file = b.path("tests/coraza_differential_e2e.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    coraza_diff_module.addImport("waf", waf);
+    const coraza_diff_tests = b.addTest(.{ .root_module = coraza_diff_module });
+    const run_coraza_diff_tests = b.addRunArtifact(coraza_diff_tests);
     // PostgreSQL fleet-storage foundation: a libpq-backed client + migration
     // runner. Kept out of the default `test` step (it links libpq and its
     // integration tests need a live database); run it with `zig build pg-test`
@@ -293,6 +317,9 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_transformation_evidence_tests.step);
     test_step.dependOn(&run_transformation_differential_tests.step);
     test_step.dependOn(&run_operator_evidence_tests.step);
+    test_step.dependOn(&run_sts_suite_tests.step);
+    test_step.dependOn(&run_modsec_diff_tests.step);
+    test_step.dependOn(&run_coraza_diff_tests.step);
 
     // Optional Guardian @inspectFile operator (#76). Builds without `-Dguardian`
     // never touch the lazy `zav` dependency and remain byte-identical.
@@ -327,6 +354,9 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&transformation_evidence_tests.step);
     check_step.dependOn(&transformation_differential_tests.step);
     check_step.dependOn(&operator_evidence_tests.step);
+    check_step.dependOn(&sts_suite_tests.step);
+    check_step.dependOn(&modsec_diff_tests.step);
+    check_step.dependOn(&coraza_diff_tests.step);
 
     const parser_corpus_module = b.createModule(.{
         .root_source_file = b.path("tools/parser_corpus.zig"),

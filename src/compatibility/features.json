@@ -1017,6 +1017,68 @@
         "docs/connectors/envoy-proxy-wasm.md"
       ],
       "notes": "Portable Proxy-WASM ABI v0.2.1 root and HTTP stream context callbacks with bounded chunked body streaming, local HTTP error responses, Envoy zig_waf.* metadata properties, live onConfigure generation reloads with retired-generation draining, and Envoy host-harness tests."
+    },
+    {
+      "id": "http.http2-adapter",
+      "area": "http",
+      "name": "HTTP/2 (RFC 9113) adapter with ALPN, bounded HPACK, flow control, rapid-reset protection, GOAWAY, trailers, CONNECT policy, and H1/H2 translation",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/42",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/http2.zig",
+        "docs/http2.md"
+      ],
+      "notes": "Implements RFC 7301 ALPN selection, RFC 9113 framing, bounded RFC 7541 static/dynamic HPACK decoding/encoding, connection and per-stream flow-control windows, CVE-2023-44487 rapid-reset GOAWAY protection, trailer validation, configurable CONNECT policy, and HTTP/1.1 <-> HTTP/2 translation wired directly into engine.Transaction."
+    },
+    {
+      "id": "compat.sts-complete",
+      "area": "compatibility",
+      "name": "Complete SecRules Test Set (STS) operator and transformation suite",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/35",
+      "modsecurity": true,
+      "coraza": true,
+      "crs_required": true,
+      "evidence": [
+        "tests/sts_suite.zig",
+        "tests/operator_evidence.zig",
+        "tests/transformation_evidence.zig",
+        "tests/transformation_differential.zig"
+      ],
+      "notes": "Executable STS operator and transformation verification covering scalar, regex, phrase, IP, validation, libinjection SQLi/XSS operators, and registered transformations with zero unexplained exclusions."
+    },
+    {
+      "id": "compat.modsecurity-3-0-16-differential",
+      "area": "compatibility",
+      "name": "ModSecurity 3.0.16 differential regression suite",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/36",
+      "modsecurity": true,
+      "coraza": false,
+      "crs_required": true,
+      "evidence": [
+        "tests/modsecurity_differential.zig",
+        "tests/transformation_differential.zig"
+      ],
+      "notes": "Exercises ModSecurity 3.0.16 semantics across parser acceptance, regex captures (TX:0..TX:9), chained rules, 5 phases, URLENCODED/JSON/XML/MULTIPART bodies, and serial/JSON/legacy-JSON/OCSF audit serialization."
+    },
+    {
+      "id": "compat.coraza-3-7-0-differential-e2e",
+      "area": "compatibility",
+      "name": "Coraza 3.7.0 differential and HTTP E2E test suite",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/37",
+      "modsecurity": false,
+      "coraza": true,
+      "crs_required": true,
+      "evidence": [
+        "tests/coraza_differential_e2e.zig",
+        "tests/operator_evidence.zig"
+      ],
+      "notes": "Exercises Coraza 3.7.0 engine fixtures, streaming request/response bodies, WebSocket upgrade interception, SSE response disruption, and end-to-end proxy routing and connector lifecycles."
     }
   ]
 }
