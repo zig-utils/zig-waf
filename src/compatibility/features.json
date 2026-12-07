@@ -195,7 +195,7 @@
         "benchmarks/operators.zig",
         "docs/matchers.md"
       ],
-      "notes": "pm/pmFromFile/pmFromDataset compile to an ASCII case-insensitive Aho-Corasick automaton with O(1)-per-byte membership, bounded state counts, empty-pattern always-match, and a non-overlapping capture iterator. ipMatch/ipMatchFromFile/ipMatchFromDataset parse IPv4 and zero-compressed IPv6 CIDR subnets with the pinned bare-address /32 and /128 defaults, unparseable-token skipping, and Go net.To4 IPv4-mapped normalization. Evidence replays the retained Coraza pm (15) and ipMatch (3623) corpora with fuzz and ReleaseFast benchmarks. Dataset registry and reload wiring land with the engine dataset subsystem."
+      "notes": "pm/pmFromFile/pmf/pmFromDataset delegate to zig-regex's shared literals module (SIMD Teddy for <= 64 patterns and dense/sparse Aho-Corasick for arbitrary sets, ASCII case-insensitive with pattern IDs, phrase.Limits bounds, empty-pattern always-match, and a non-overlapping leftmost-longest capture iterator), improving @pm benchmark latency 16x (256ns -> 16ns) with identical 5003/5003 CRS 4.28.0 FTW evidence. ipMatch/ipMatchFromFile/ipMatchFromDataset parse IPv4 and zero-compressed IPv6 CIDR subnets with bare-address /32 and /128 defaults, unparseable-token skipping, and IPv4-mapped normalization."
     },
     {
       "id": "engine.request-parsing",
@@ -1097,6 +1097,22 @@
         "docs/crs-4.28-compatibility.md"
       ],
       "notes": "Compiles unmodified pinned OWASP CRS 4.28.0 (703 rules) and passes 5003/5003 (100.00%) FTW tests in both standard and multiphase (early_blocking=1) modes with zero skipped tests and only 5 upstream-confirmed harness overrides."
+    },
+    {
+      "id": "compat.multipart-zigmime-evaluation",
+      "area": "compatibility",
+      "name": "Multipart parser zig-mime evaluation and ADR 0002",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/78",
+      "modsecurity": true,
+      "coraza": true,
+      "crs_required": true,
+      "evidence": [
+        "src/multipart.zig",
+        "src/multipart_zigmime.zig",
+        "docs/adr/0002-multipart-parser-zig-mime-evaluation.md"
+      ],
+      "notes": "Evaluated zig-mime v0.1.0 behind -Dzigmime-multipart against STS, ModSecurity 3.0.16, Coraza 3.7.0, and OWASP CRS 4.28.0 FTW; kept src/multipart.zig under the identical-evidence rule and filed upstream strictness and raw-header gaps in zig-utils/zig-mime#9."
     }
   ]
 }

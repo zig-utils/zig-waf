@@ -20,6 +20,8 @@ const operators = @import("operators.zig");
 const runtime_operator = @import("runtime_operator.zig");
 const audit = @import("audit.zig");
 const xml = @import("xml");
+const waf_options = @import("waf_options");
+const multipart_zigmime = if (waf_options.use_zigmime_multipart) @import("multipart_zigmime.zig") else struct {};
 const selectors = @import("selectors.zig");
 const seclang = @import("seclang/root.zig");
 const transformations = @import("transformations.zig");
@@ -2412,6 +2414,9 @@ pub const Transaction = struct {
     /// ARGS/FILES. A missing boundary or an unterminated part raises
     /// MULTIPART_STRICT_ERROR.
     fn parseMultipartBody(self: *Transaction, body: []const u8) TransactionError!void {
+        if (comptime waf_options.use_zigmime_multipart) {
+            return self.parseMultipartBodyZigMime(body);
+        }
         var anomalies: multipart.Anomalies = .{};
         const content_type = self.collection_variables.first(.request_headers, "content-type") orelse {
             try self.setScalar(.multipart_strict_error, "1", .parser, .request_body);
@@ -2467,6 +2472,50 @@ pub const Transaction = struct {
         }
         // Published after every part, so a flag raised by the last one still lands.
         try self.publishMultipartAnomalies(anomalies);
+    }
+
+    fn parseMultipartBodyZigMime(self: *Transaction, body: []const u8) TransactionError!void {
+        if (comptime !waf_options.use_zigmime_multipart) unreachable;
+        const content_type = self.collection_variables.first(.request_headers, "content-type") orelse {
+            try self.setScalar(.multipart_strict_error, "1", .parser, .request_body);
+            return;
+        };
+        var parsed = multipart_zigmime.parse(self.waf.allocator, content_type.value, body) catch {
+            try self.setScalar(.multipart_strict_error, "1", .parser, .request_body);
+            return;
+        };
+        defer parsed.deinit();
+
+        const source: collections.Source = .{ .origin = .request_body, .offset = 0, .length = 0 };
+        var combined_size: u64 = 0;
+        for (parsed.parts.items) |part| {
+            if (part.name) |value| try self.collection_variables.set(.multipart_name, value, value, source);
+            if (part.filename) |value| try self.collection_variables.set(.multipart_filename, value, value, source);
+
+            const header_key = part.name orelse "";
+            var line_it = std.mem.splitScalar(u8, part.header_block, '\n');
+            while (line_it.next()) |raw_line| {
+                const line = std.mem.trimEnd(u8, raw_line, "\r");
+                if (line.len == 0) continue;
+                try self.collection_variables.add(.multipart_part_headers, header_key, line, source);
+            }
+
+            const name = part.name orelse continue;
+            if (part.filename) |filename| {
+                const size = part.body.len;
+                combined_size += size;
+                try self.collection_variables.add(.files, name, filename, source);
+                try self.collection_variables.add(.files_names, name, name, source);
+                var size_buffer: [24]u8 = undefined;
+                const size_text = std.fmt.bufPrint(&size_buffer, "{d}", .{size}) catch unreachable;
+                try self.collection_variables.add(.files_sizes, name, size_text, source);
+                try self.setScalarUnsigned(.files_combined_size, combined_size, .parser, .request_body);
+            } else {
+                try self.addArgument(.body, name, part.body, source);
+            }
+        }
+        try self.publishMultipartAnomalies(parsed.anomalies);
+        if (parsed.strict_error) try self.setScalar(.multipart_strict_error, "1", .parser, .request_body);
     }
 
     /// Parse an XML body with the lenient zig-xml tokenizer, pinned to Coraza's

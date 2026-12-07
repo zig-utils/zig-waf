@@ -4,6 +4,9 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const enable_guardian = b.option(bool, "guardian", "Enable in-process Guardian @inspectFile operator linking zig-anti-virus (zav)") orelse false;
+    const use_zigmime_multipart = b.option(bool, "zigmime-multipart", "Evaluate zig-mime as the multipart body processor (#78)") orelse false;
+    const waf_options = b.addOptions();
+    waf_options.addOption(bool, "use_zigmime_multipart", use_zigmime_multipart);
     const injection_dependency = b.dependency("injection", .{
         .target = target,
         .optimize = optimize,
@@ -36,6 +39,15 @@ pub fn build(b: *std.Build) void {
     waf.addImport("regex", regex_dependency.module("regex"));
     waf.addImport("xml", xml_dependency.module("xml"));
     waf.addImport("lmdb", lmdb_module);
+    waf.addOptions("waf_options", waf_options);
+    if (use_zigmime_multipart) {
+        if (b.lazyDependency("mime", .{
+            .target = target,
+            .optimize = optimize,
+        })) |mime_dependency| {
+            waf.addImport("mime", mime_dependency.module("mime"));
+        }
+    }
 
     const cli_module = b.createModule(.{
         .root_source_file = b.path("src/cli.zig"),

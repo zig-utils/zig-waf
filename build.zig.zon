@@ -29,6 +29,12 @@
             .hash = "zig_anti_virus-0.1.1-4ZtxG8VeYAC02pFlIXTeBVf8qZflGspjLz5Ny-A4bnzI",
             .lazy = true,
         },
+        // Only builds passing `-Dzigmime-multipart` fetch zig-mime for evaluation (#78).
+        .mime = .{
+            .url = "https://github.com/zig-utils/zig-mime/archive/refs/tags/v0.1.0.tar.gz",
+            .hash = "zig_mime-0.1.0-Hf4nP-Y7AgC8Q-HbcHTUNNDK14bs0dXTxEkeKsRR-AY1",
+            .lazy = true,
+        },
     },
     .paths = .{
         "README.md",
