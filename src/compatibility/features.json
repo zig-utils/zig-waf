@@ -1155,6 +1155,22 @@
         "scripts/docs/check-docs.sh"
       ],
       "notes": "Publishes ModSecurity 3.0.16 and Coraza 3.7.0 migration, OWASP CRS 4.28.0 tuning, connector guides, fleet operations, incident playbooks, 10 to 1000 node storage sizing, API/C-ABI/plugin docs, and security architecture verified by link and completeness checks."
+    },
+    {
+      "id": "release.v1-qualification",
+      "area": "release",
+      "name": "v1.0 compatibility, performance, 1000-node fleet, soak, recovery, and security qualification",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/74",
+      "modsecurity": true,
+      "coraza": true,
+      "crs_required": true,
+      "evidence": [
+        "tests/v1_qualification.zig",
+        "docs/v1.0-qualification-report.md",
+        "docs/release-notes-v1.0.md"
+      ],
+      "notes": "Qualified with 5003/5003 standard and multiphase CRS 4.28.0 FTW, 218,544 req/s request-path gate (7.9us p99, 4.26 MiB RSS), 16ns SIMD @pm, 35,000+ fuzz iterations, 1000-node mTLS fleet scale test, 20,000-tx hot-reload soak and rollback rehearsal, packaging verification, and signed release workflow."
     }
   ]
 }

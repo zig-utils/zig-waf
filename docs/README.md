@@ -39,3 +39,4 @@ Complete operator, migration, developer, and security reference for `zig-waf`.
 
 - [Security Architecture and Hardening](security.md): threat model, deterministic bounds, ReDoS prevention, mTLS/RBAC, and supply-chain verification
 - [Benchmark Lab](benchmark-lab.md): head-to-head methodology against ModSecurity and Coraza
+- [v1.0 Qualification Report](v1.0-qualification-report.md) and [v1.0 Release Notes](release-notes-v1.0.md)

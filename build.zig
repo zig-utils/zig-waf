@@ -207,6 +207,17 @@ pub fn build(b: *std.Build) void {
     crs_ftw_suite_module.addImport("waf", waf);
     const crs_ftw_suite_tests = b.addTest(.{ .root_module = crs_ftw_suite_module });
     const run_crs_ftw_suite_tests = b.addRunArtifact(crs_ftw_suite_tests);
+
+    const v1_qual_module = b.createModule(.{
+        .root_source_file = b.path("tests/v1_qualification.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    v1_qual_module.addImport("waf", waf);
+    const v1_qual_tests = b.addTest(.{ .root_module = v1_qual_module });
+    const run_v1_qual_tests = b.addRunArtifact(v1_qual_tests);
+    const v1_qual_step = b.step("test-v1-qualification", "Run v1.0 1000-node fleet, hot-reload soak, rollback, and security qualification tests");
+    v1_qual_step.dependOn(&run_v1_qual_tests.step);
     // PostgreSQL fleet-storage foundation: a libpq-backed client + migration
     // runner. Kept out of the default `test` step (it links libpq and its
     // integration tests need a live database); run it with `zig build pg-test`
@@ -370,6 +381,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_modsec_diff_tests.step);
     test_step.dependOn(&run_coraza_diff_tests.step);
     test_step.dependOn(&run_crs_ftw_suite_tests.step);
+    test_step.dependOn(&run_v1_qual_tests.step);
 
     // Optional Guardian @inspectFile operator (#76). Builds without `-Dguardian`
     // never touch the lazy `zav` dependency and remain byte-identical.
