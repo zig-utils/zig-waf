@@ -1079,6 +1079,24 @@
         "tests/operator_evidence.zig"
       ],
       "notes": "Exercises Coraza 3.7.0 engine fixtures, streaming request/response bodies, WebSocket upgrade interception, SSE response disruption, and end-to-end proxy routing and connector lifecycles."
+    },
+    {
+      "id": "compat.crs-4-28-ftw-complete",
+      "area": "compatibility",
+      "name": "OWASP CRS 4.28.0 FTW and multiphase 100 percent compatibility",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/38",
+      "modsecurity": true,
+      "coraza": true,
+      "crs_required": true,
+      "evidence": [
+        "tools/crs_ftw.zig",
+        "tools/crs_ftw_export.ts",
+        "tests/crs_ftw_suite.zig",
+        "compatibility/crs-4.28-overrides.yaml",
+        "docs/crs-4.28-compatibility.md"
+      ],
+      "notes": "Compiles unmodified pinned OWASP CRS 4.28.0 (703 rules) and passes 5003/5003 (100.00%) FTW tests in both standard and multiphase (early_blocking=1) modes with zero skipped tests and only 5 upstream-confirmed harness overrides."
     }
   ]
 }

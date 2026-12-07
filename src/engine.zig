@@ -1039,6 +1039,20 @@ const ScalarShadowBatch = struct {
         });
     }
 
+    fn putCopy(
+        self: *ScalarShadowBatch,
+        name: variables.Name,
+        value: []const u8,
+        origin: variables.Origin,
+        available_from: variables.Availability,
+    ) !void {
+        const owned = try self.allocator.dupe(u8, value);
+        self.putOwned(name, owned, origin, available_from) catch |err| {
+            self.allocator.free(owned);
+            return err;
+        };
+    }
+
     fn get(self: *const ScalarShadowBatch, name: variables.Name) ?[]const u8 {
         for (self.items.items) |item| if (item.name == name) return item.value;
         return null;
@@ -1333,6 +1347,15 @@ pub const Transaction = struct {
         matches: []const MatchedRule,
         include_persistent: bool,
     ) TransactionError!LocalEffectOutcome {
+        return self.applyMatchedRulesInternal(matches, include_persistent, false);
+    }
+
+    fn applyMatchedRulesInternal(
+        self: *Transaction,
+        matches: []const MatchedRule,
+        include_persistent: bool,
+        intermediate_applied: bool,
+    ) TransactionError!LocalEffectOutcome {
         if (self.lifecycle == .deinitialized) return error.Deinitialized;
         const plan = self.compiledPlan() orelse return error.MissingCompiledPlan;
         try self.validateMatchedChain(plan, matches);
@@ -1357,6 +1380,15 @@ pub const Transaction = struct {
             self.persistent_session.?.rollback(checkpoint_value);
         };
         const projection = try self.stageRuleProjection(&batch, rule_id, selected, head, plan);
+        const source: collections.Source = .{ .origin = .rule, .offset = 0, .length = 0 };
+        if (context.name.len != 0) {
+            try scalar_batch.putCopy(.matched_var_name, context.name, .rule, .request_headers);
+            try scalar_batch.putCopy(.matched_var, context.value, .rule, .request_headers);
+            if (!intermediate_applied) {
+                try batch.putCopy(.matched_vars, context.name, context.value, source);
+                try batch.putCopy(.matched_vars_names, context.name, context.name, source);
+            }
+        }
         if (self.match_intents.items.len == self.waf.config.limits.max_match_intents)
             return error.TooManyMatchIntents;
         const intent_id: MatchIntentId = @fromBackingInt(@as(u32, @intCast(self.match_intents.items.len)));
@@ -1379,15 +1411,17 @@ pub const Transaction = struct {
             .multi_match = head.flow.multi_match,
             .controls_applied = 0,
         };
-        const source: collections.Source = .{ .origin = .rule, .offset = 0, .length = 0 };
-        for (matches) |matched| {
+        for (matches, 0..) |matched, match_idx| {
             const member = plan.rules[@backingInt(matched.rule)];
+            const already_ran_intermediate = intermediate_applied and (match_idx + 1 < matches.len);
             if (member.effects_start + member.effects_count > plan.nondisruptive_effects.len)
                 return error.InvalidRuleReference;
             for (plan.nondisruptive_effects[member.effects_start..][0..member.effects_count]) |effect| {
                 switch (effect.kind) {
                     .capture => {
-                        result.captures_written = try self.stageCaptures(&batch, matched.context);
+                        if (!already_ran_intermediate) {
+                            result.captures_written = try self.stageCaptures(&batch, matched.context);
+                        }
                         result.effects_applied += 1;
                     },
                     .log => {
@@ -1416,6 +1450,10 @@ pub const Transaction = struct {
                         result.effects_applied += 1;
                     },
                     .setvar => {
+                        if (already_ran_intermediate) {
+                            result.effects_applied += 1;
+                            continue;
+                        }
                         const configured_collection = effect.collection orelse return error.InvalidRuleReference;
                         if (configured_collection.persistent() and !include_persistent) {
                             result.pending_persistent_effects += 1;
@@ -1925,8 +1963,11 @@ pub const Transaction = struct {
         try self.setScalar(.request_uri_raw, uri, .request_target, .request_headers);
         try self.setScalar(.request_uri, uri, .request_target, .request_headers);
         const query_start = std.mem.indexOfScalar(u8, uri, '?');
-        const filename = if (query_start) |index| uri[0..index] else uri;
+        const raw_filename = if (query_start) |index| uri[0..index] else uri;
         const query = if (query_start) |index| uri[index + 1 ..] else "";
+        const decoded_filename_buf = try self.waf.allocator.alloc(u8, raw_filename.len);
+        defer self.waf.allocator.free(decoded_filename_buf);
+        const filename = percentDecodePath(decoded_filename_buf, raw_filename);
         try self.setScalar(.request_filename, filename, .request_target, .request_headers);
         try self.setScalar(.path_info, filename, .request_target, .request_headers);
         const slash = std.mem.lastIndexOfAny(u8, filename, "/\\");
@@ -1940,6 +1981,36 @@ pub const Transaction = struct {
         try self.setScalar(.request_line, request_line, .request_target, .request_headers);
         try self.parseQueryArguments(uri, query);
         self.lifecycle = .uri;
+    }
+
+    fn hexNibble(byte: u8) ?u8 {
+        return switch (byte) {
+            '0'...'9' => byte - '0',
+            'a'...'f' => byte - 'a' + 10,
+            'A'...'F' => byte - 'A' + 10,
+            else => null,
+        };
+    }
+
+    fn percentDecodePath(dst: []u8, src: []const u8) []const u8 {
+        var i: usize = 0;
+        var out: usize = 0;
+        while (i < src.len) {
+            if (src[i] == '%' and i + 2 < src.len) {
+                if (hexNibble(src[i + 1])) |hi| {
+                    if (hexNibble(src[i + 2])) |lo| {
+                        dst[out] = (hi << 4) | lo;
+                        out += 1;
+                        i += 3;
+                        continue;
+                    }
+                }
+            }
+            dst[out] = src[i];
+            out += 1;
+            i += 1;
+        }
+        return dst[0..out];
     }
 
     /// The configured `SecArgumentSeparator`, defaulting to `&`.
@@ -2039,6 +2110,9 @@ pub const Transaction = struct {
 
     pub fn processRequestHeaders(self: *Transaction) TransactionError!void {
         try self.require(.uri);
+        if (self.scalar_variables.get(.reqbody_processor, .request_headers) == null) {
+            try self.setScalar(.reqbody_processor, "", .parser, .request_headers);
+        }
         self.phase_interrupted = false;
         self.lifecycle = .request_headers;
     }
@@ -2078,7 +2152,6 @@ pub const Transaction = struct {
         try self.setFlagIfMissing(.inbound_data_error, false, .request_body, .request_body);
         if (self.request_body_buffer) |*buffer| {
             const body = buffer.inMemory();
-            try self.setScalar(.request_body, body, .parser, .request_body);
             // ctl:requestBodyProcessor overrides the Content-Type-derived
             // processor; otherwise REQBODY_PROCESSOR (set from Content-Type in
             // addRequestHeader) selects it.
@@ -2091,6 +2164,17 @@ pub const Transaction = struct {
                 if (self.scalar_variables.get(.reqbody_processor, .request_body)) |existing| break :blk existing.value;
                 break :blk null;
             };
+            // Match ModSecurity 3 / Coraza semantics: REQUEST_BODY is populated
+            // for URLENCODED bodies, when no structured processor applies, or when
+            // ctl:forceRequestBodyVariable=On is set (not for XML/JSON/MULTIPART
+            // unless forced, so raw XML tags/attribute names do not false-positive).
+            const expose_raw_body = self.control_state.force_request_body_variable or
+                processor == null or
+                processor.?.len == 0 or
+                std.mem.eql(u8, processor.?, "URLENCODED");
+            if (expose_raw_body) {
+                try self.setScalar(.request_body, body, .parser, .request_body);
+            }
             // A host processor selected by ctl runs instead of the built-ins, and
             // publishes what it extracts through the same argument path.
             if (self.control_state.request_body_processor_plugin) |plugin_name| {
@@ -2949,8 +3033,11 @@ pub const Transaction = struct {
             const chosen: collections.Selector = choose: {
                 const sel = selector orelse break :choose .all;
                 if (sel.len >= 2 and sel[0] == '/' and sel[sel.len - 1] == '/') {
-                    compiled_selector = selectors.RegexSelector.compile(self.waf.allocator, sel[1 .. sel.len - 1]) catch
-                        break :choose .all;
+                    compiled_selector = selectors.RegexSelector.compileWithCaseInsensitive(
+                        self.waf.allocator,
+                        sel[1 .. sel.len - 1],
+                        collection_name.keyPolicy() == .ascii_insensitive,
+                    ) catch break :choose .all;
                     selector_worker = compiled_selector.?.worker();
                     break :choose .{ .key_matcher = selector_worker.?.matcher() };
                 }
@@ -2962,7 +3049,13 @@ pub const Transaction = struct {
                 var iterator = initial;
                 while (try iterator.next()) |view| {
                     matched += 1;
-                    if (!count) try values.append(arena, .{ .name = view.key, .value = view.value });
+                    if (!count) {
+                        const qualified_name = if (collection_name == .matched_vars or collection_name == .matched_vars_names)
+                            view.key
+                        else
+                            try std.fmt.allocPrint(arena, "{s}:{s}", .{ collection_name.secLangName(), view.key });
+                        try values.append(arena, .{ .name = qualified_name, .value = view.value });
+                    }
                 }
             }
             if (count) {
@@ -2987,10 +3080,6 @@ pub const Transaction = struct {
         var arena = std.heap.ArenaAllocator.init(allocator);
         defer arena.deinit();
 
-        // The enum's values are the phase numbers themselves (1-5), so the number is
-        // read directly and the table index is one less. Getting this the other way
-        // round is an out-of-bounds read that only the last phase reaches — exactly
-        // what the C API's call-sequence fuzz test exists to catch, and did.
         const phase_number: u3 = @intCast(@backingInt(phase));
         self.debugPrint(.info, phase_number, null, "phase {d} evaluating {d} rule(s)", .{
             phase_number,
@@ -3001,29 +3090,178 @@ pub const Transaction = struct {
         while (try cursor.next()) |head_id| {
             _ = arena.reset(.retain_capacity);
             const scratch = arena.allocator();
+            const head_rule = plan.rules[@backingInt(head_id)];
+
+            if (head_rule.chain_next == null) {
+                const collect_all = !head_rule.unconditional and
+                    head_rule.disruptive.kind == .pass and
+                    head_rule.effects_count > 0;
+                const started = self.timingStart();
+                const hits = try self.evaluateRuleMatches(scratch, head_id, collect_all);
+                self.recordRuleTiming(head_id, phase_number, started, hits.len != 0);
+                for (hits) |ctx| {
+                    if (self.match_intents.items.len >= self.waf.config.limits.max_match_intents) break;
+                    const one = [_]MatchedRule{.{ .rule = head_id, .context = ctx }};
+                    const outcome = try self.applyMatchedRulesInternal(&one, true, false);
+                    if (self.isPhaseInterrupted() or outcome.skip_after_active or outcome.skip != 0) {
+                        if (self.isPhaseInterrupted()) {
+                            self.debugPrint(.notice, phase_number, self.externalRuleId(head_id), "phase {d} interrupted", .{phase_number});
+                        }
+                        break;
+                    }
+                }
+                if (self.isPhaseInterrupted()) break;
+                continue;
+            }
+
+            // Chained rule: clear MATCHED_VARS / MATCHED_VARS_NAMES, collect all
+            // matching targets of the head rule, populate MATCHED_VARS, and for each
+            // hit apply intermediate capture/setvar effects before evaluating chain_next.
+            _ = self.collection_variables.remove(.matched_vars, .all) catch 0;
+            _ = self.collection_variables.remove(.matched_vars_names, .all) catch 0;
+
+            const started = self.timingStart();
+            const head_hits = try self.evaluateRuleMatches(scratch, head_id, true);
+            self.recordRuleTiming(head_id, phase_number, started, head_hits.len != 0);
+            if (head_hits.len == 0) continue;
+
+            const rule_source: collections.Source = .{ .origin = .rule, .offset = 0, .length = 0 };
+            for (head_hits) |hctx| {
+                if (hctx.name.len != 0) {
+                    self.collection_variables.addPair(
+                        .{ .collection = .matched_vars, .key = hctx.name, .value = hctx.value, .source = rule_source },
+                        .{ .collection = .matched_vars_names, .key = hctx.name, .value = hctx.name, .source = rule_source },
+                    ) catch {};
+                }
+            }
 
             var matches: std.ArrayList(MatchedRule) = .empty;
-            var member: ?compiled_plan.RuleId = head_id;
-            var chain_matched = true;
-            while (member) |rule_id| {
-                const started = self.timingStart();
-                const context = try self.evaluateRule(scratch, rule_id);
-                self.recordRuleTiming(rule_id, phase_number, started, context != null);
-                if (context == null) {
-                    chain_matched = false;
-                    break;
-                }
-                try matches.append(scratch, .{ .rule = rule_id, .context = context.? });
-                member = plan.rules[@backingInt(rule_id)].chain_next;
-            }
+            for (head_hits) |head_ctx| {
+                matches.clearRetainingCapacity();
+                try matches.append(scratch, .{ .rule = head_id, .context = head_ctx });
+                try self.applyIntermediateChainMember(head_id, head_ctx, plan);
 
-            if (chain_matched and matches.items.len != 0) {
-                _ = try self.applyMatchedChain(matches.items);
-                if (self.isPhaseInterrupted()) {
-                    self.debugPrint(.notice, phase_number, self.externalRuleId(head_id), "phase {d} interrupted", .{phase_number});
+                var member: ?compiled_plan.RuleId = head_rule.chain_next;
+                var chain_matched = true;
+                while (member) |rule_id| {
+                    const m_started = self.timingStart();
+                    const context = try self.evaluateRule(scratch, rule_id);
+                    self.recordRuleTiming(rule_id, phase_number, m_started, context != null);
+                    if (context == null) {
+                        chain_matched = false;
+                        break;
+                    }
+                    const m_ctx = context.?;
+                    try matches.append(scratch, .{ .rule = rule_id, .context = m_ctx });
+                    const m_rule = plan.rules[@backingInt(rule_id)];
+                    if (m_rule.chain_next != null) {
+                        try self.applyIntermediateChainMember(rule_id, m_ctx, plan);
+                    }
+                    member = m_rule.chain_next;
+                }
+
+                if (chain_matched and matches.items.len != 0) {
+                    _ = try self.applyMatchedRulesInternal(matches.items, true, true);
+                    if (self.isPhaseInterrupted()) {
+                        self.debugPrint(.notice, phase_number, self.externalRuleId(head_id), "phase {d} interrupted", .{phase_number});
+                    }
                     break;
                 }
             }
+            if (self.isPhaseInterrupted()) break;
+        }
+    }
+
+    fn applyIntermediateChainMember(
+        self: *Transaction,
+        rule_id: compiled_plan.RuleId,
+        context: MatchContext,
+        plan: *const compiled_plan.Plan,
+    ) TransactionError!void {
+        const member = plan.rules[@backingInt(rule_id)];
+        var batch: ShadowBatch = .{ .allocator = self.waf.allocator };
+        defer batch.deinit();
+        var scalar_batch: ScalarShadowBatch = .{ .allocator = self.waf.allocator };
+        defer scalar_batch.deinit();
+        const source: collections.Source = .{ .origin = .rule, .offset = 0, .length = 0 };
+
+        if (context.name.len != 0) {
+            try scalar_batch.putCopy(.matched_var_name, context.name, .rule, .request_headers);
+            try scalar_batch.putCopy(.matched_var, context.value, .rule, .request_headers);
+        }
+
+        if (member.effects_start + member.effects_count <= plan.nondisruptive_effects.len) {
+            for (plan.nondisruptive_effects[member.effects_start..][0..member.effects_count]) |effect| {
+                switch (effect.kind) {
+                    .capture => {
+                        _ = try self.stageCaptures(&batch, context);
+                    },
+                    .setvar => {
+                        const configured_collection = effect.collection orelse continue;
+                        if (configured_collection.persistent()) continue;
+                        const name = self.expandEffectTextStaged(effect.name orelse continue, &batch, &scalar_batch, plan) catch continue;
+                        errdefer self.waf.allocator.free(name);
+                        if (name.len == 0) {
+                            self.waf.allocator.free(name);
+                            continue;
+                        }
+                        const operation = effect.operation orelse {
+                            self.waf.allocator.free(name);
+                            continue;
+                        };
+                        const expanded_operand = if (effect.value) |value|
+                            self.expandEffectTextStaged(value, &batch, &scalar_batch, plan) catch {
+                                self.waf.allocator.free(name);
+                                continue;
+                            }
+                        else
+                            null;
+                        defer if (expanded_operand) |value| self.waf.allocator.free(value);
+                        const next = self.evaluateSetVar(&batch, .tx, name, operation, expanded_operand) catch {
+                            self.waf.allocator.free(name);
+                            continue;
+                        };
+                        errdefer if (next) |value| self.waf.allocator.free(value);
+                        try batch.putOwned(.tx, name, next, source);
+                    },
+                    else => {},
+                }
+            }
+        }
+
+        if (batch.items.items.len != 0) {
+            const keys = try self.waf.allocator.alloc(collections.Key, batch.items.items.len);
+            defer self.waf.allocator.free(keys);
+            var value_count: usize = 0;
+            for (batch.items.items, keys) |item, *key| {
+                key.* = .{ .collection = item.collection, .key = item.key };
+                value_count += @intFromBool(item.value != null);
+            }
+            const values = try self.waf.allocator.alloc(collections.Value, value_count);
+            defer self.waf.allocator.free(values);
+            var vi: usize = 0;
+            for (batch.items.items) |item| if (item.value) |val| {
+                values[vi] = .{ .collection = item.collection, .key = item.key, .value = val, .source = item.source };
+                vi += 1;
+            };
+            try self.collection_variables.replaceKeyGroups(keys, values);
+        }
+        if (scalar_batch.items.items.len != 0) {
+            const scalar_values = try self.waf.allocator.alloc(variables.SetValue, scalar_batch.items.items.len);
+            defer self.waf.allocator.free(scalar_values);
+            for (scalar_batch.items.items, scalar_values) |item, *sv| sv.* = .{
+                .name = item.name,
+                .value = item.value,
+                .origin = item.origin,
+                .available_from = item.available_from,
+            };
+            var prepared = try self.scalar_variables.prepareBatch(
+                scalar_values,
+                self.waf.config.limits.max_scalar_value_bytes,
+                self.waf.config.limits.max_scalar_storage_bytes,
+            );
+            defer prepared.deinit();
+            self.scalar_variables.commitPreparedBatch(&prepared);
         }
     }
 
@@ -3097,25 +3335,80 @@ pub const Transaction = struct {
     /// macro-expanded operator arguments, and regex key selectors are handled by
     /// later slices; a negated target (exclusion form) is skipped here.
     pub fn evaluateRule(self: *Transaction, arena: std.mem.Allocator, rule_id: compiled_plan.RuleId) TransactionError!?MatchContext {
-        const plan = self.compiledPlan() orelse return null;
+        const hits = try self.evaluateRuleMatches(arena, rule_id, false);
+        return if (hits.len != 0) hits[0] else null;
+    }
+
+    fn isRuleTargetExcluded(
+        self: *Transaction,
+        rule_id: compiled_plan.RuleId,
+        targets: []const compiled_plan.Target,
+        plan: *const compiled_plan.Plan,
+        variable_name: []const u8,
+        resolved_name: []const u8,
+    ) TransactionError!bool {
+        const colon = std.mem.indexOfScalar(u8, resolved_name, ':');
+        const res_col = if (colon) |c| resolved_name[0..c] else resolved_name;
+        const res_key: ?[]const u8 = if (colon) |c| resolved_name[c + 1 ..] else null;
+        const col_enum = collections.Name.parse(res_col) orelse collections.Name.parse(variable_name);
+        const ci = if (col_enum) |ce| ce.keyPolicy() == .ascii_insensitive else true;
+
+        for (targets) |neg| {
+            if (neg.modifier != .negated) continue;
+            const neg_col = plan.string(neg.collection) orelse continue;
+            const col_matches = std.ascii.eqlIgnoreCase(neg_col, res_col) or
+                std.ascii.eqlIgnoreCase(neg_col, variable_name);
+            if (!col_matches) continue;
+            const neg_sel = if (neg.selector) |sid| plan.string(sid) else null;
+            if (neg_sel == null) return true;
+            const key = res_key orelse continue;
+            const sel = neg_sel.?;
+            if (sel.len >= 2 and sel[0] == '/' and sel[sel.len - 1] == '/') {
+                var compiled_sel = selectors.RegexSelector.compileWithCaseInsensitive(self.waf.allocator, sel[1 .. sel.len - 1], ci) catch continue;
+                defer compiled_sel.deinit();
+                var w = compiled_sel.worker();
+                defer w.deinit();
+                if (w.matcher().matches(key) catch false) return true;
+            } else if (ci) {
+                if (std.ascii.eqlIgnoreCase(sel, key)) return true;
+            } else {
+                if (std.mem.eql(u8, sel, key)) return true;
+            }
+        }
+        if (self.target_exclusions.items.len != 0 or self.regex_target_exclusions.items.len != 0) {
+            if (try self.targetExcluded(rule_id, resolved_name)) return true;
+            if (try self.targetExcluded(rule_id, variable_name)) return true;
+        }
+        return false;
+    }
+
+    fn evaluateRuleMatches(
+        self: *Transaction,
+        arena: std.mem.Allocator,
+        rule_id: compiled_plan.RuleId,
+        collect_all: bool,
+    ) TransactionError![]MatchContext {
+        const plan = self.compiledPlan() orelse return &.{};
         const rule_index: usize = @backingInt(rule_id);
-        if (rule_index >= plan.rules.len) return null;
+        if (rule_index >= plan.rules.len) return &.{};
         const rule = plan.rules[rule_index];
+
+        var results: std.ArrayList(MatchContext) = .empty;
 
         // `SecAction` (and any operator-less rule) always matches: it carries no
         // target/operator, just actions to apply. Return an empty match context
         // so the effect machinery runs its setvar/ctl/disruptive/flow actions.
-        if (rule.unconditional) return MatchContext{
-            .name = "",
-            .value = "",
-            .source = .{ .origin = .rule, .offset = 0, .length = 0 },
-            .captures = &.{},
-        };
+        if (rule.unconditional) {
+            try results.append(arena, .{
+                .name = "",
+                .value = "",
+                .source = .{ .origin = .rule, .offset = 0, .length = 0 },
+                .captures = &.{},
+            });
+            return results.toOwnedSlice(arena);
+        }
 
-        const op_name = plan.string(rule.operator.name) orelse return null;
-        // The operator this WAF compiled when it was built (#83), when the parameter
-        // is literal. Otherwise it is compiled below, and only once a target has
-        // produced a value to match, so a rule with nothing to inspect pays nothing.
+        const op_name = plan.string(rule.operator.name) orelse return &.{};
         const shared: ?*const runtime_operator.RuntimeOperator = if (rule_index < self.waf.operators.len)
             switch (self.waf.operators[rule_index]) {
                 .compiled => |*operator| operator,
@@ -3123,15 +3416,10 @@ pub const Transaction = struct {
             }
         else
             null;
-        // Macro-expand the operator argument (e.g. `@rx %{TX.pattern}`); a
-        // macro-free argument expands to its literal bytes. A shared operator was
-        // compiled from those bytes already.
         const op_param = if (shared != null) "" else self.expandEffectText(
             .{ .value = rule.operator.parameter, .macro = rule.operator.macro },
             arena,
-        ) catch return null;
-        // A host plugin owns this operator name: the engine has no built-in for it,
-        // and the rule only compiled because the plugin was registered.
+        ) catch return &.{};
         const plugin_operator = if (self.waf.plugins) |registry| registry.findOperator(op_name) else null;
         var per_evaluation: ?runtime_operator.RuntimeOperator = null;
         defer if (per_evaluation) |*operator| operator.deinit();
@@ -3140,6 +3428,17 @@ pub const Transaction = struct {
         const targets = plan.targets[rule.targets_start..][0..rule.targets_count];
         const negated = rule.operator.negated;
         const multi = rule.flow.multi_match;
+        var has_negated_targets = false;
+        for (targets) |t| {
+            if (t.modifier == .negated) {
+                has_negated_targets = true;
+                break;
+            }
+        }
+        const check_exclusions = has_negated_targets or
+            self.target_exclusions.items.len != 0 or
+            self.regex_target_exclusions.items.len != 0;
+
         for (targets) |target| {
             if (target.modifier == .negated) continue; // exclusion form
             const variable_name = plan.string(target.collection) orelse continue;
@@ -3147,24 +3446,36 @@ pub const Transaction = struct {
             const count = target.modifier == .count;
             const values = try self.resolveTarget(arena, variable_name, selector, count);
             for (values) |resolved| {
+                if (!count and check_exclusions) {
+                    if (try self.isRuleTargetExcluded(rule_id, targets, plan, variable_name, resolved.name)) continue;
+                }
                 if (transforms.len != 0 and multi) {
-                    const operator = operatorFor(shared, &per_evaluation, arena, op_name, op_param) orelse return null;
-                    // multiMatch: evaluate the operator after every transformation
-                    // stage (including the original), matching the first hit.
+                    const operator = operatorFor(shared, &per_evaluation, arena, op_name, op_param) orelse return results.toOwnedSlice(arena);
                     const result = self.transformation_executor.applyPipeline(transforms, resolved.value, true) catch {
                         const hit = operator.match(resolved.value, .modsecurity);
-                        if (hit.matched != negated)
-                            return try matchContext(arena, resolved.name, resolved.value, hit.regex, hit.sqli, hit.identity);
+                        if (hit.matched != negated) {
+                            try results.append(arena, try matchContext(arena, resolved.name, resolved.value, hit.regex, hit.sqli, hit.identity));
+                            if (!collect_all) return results.toOwnedSlice(arena);
+                        }
                         continue;
                     };
+                    var matched_this = false;
                     for (result.checkpoints) |checkpoint| {
                         const hit = operator.match(checkpoint.bytes, .modsecurity);
-                        if (hit.matched != negated)
-                            return try matchContext(arena, resolved.name, checkpoint.bytes, hit.regex, hit.sqli, hit.identity);
+                        if (hit.matched != negated) {
+                            try results.append(arena, try matchContext(arena, resolved.name, checkpoint.bytes, hit.regex, hit.sqli, hit.identity));
+                            matched_this = true;
+                            if (!collect_all) return results.toOwnedSlice(arena);
+                            break;
+                        }
                     }
-                    const hit = operator.match(result.bytes, .modsecurity);
-                    if (hit.matched != negated)
-                        return try matchContext(arena, resolved.name, result.bytes, hit.regex, hit.sqli, hit.identity);
+                    if (!matched_this) {
+                        const hit = operator.match(result.bytes, .modsecurity);
+                        if (hit.matched != negated) {
+                            try results.append(arena, try matchContext(arena, resolved.name, result.bytes, hit.regex, hit.sqli, hit.identity));
+                            if (!collect_all) return results.toOwnedSlice(arena);
+                        }
+                    }
                 } else {
                     const transformed = if (transforms.len == 0)
                         resolved.value
@@ -3176,14 +3487,16 @@ pub const Transaction = struct {
                     const hit = if (plugin_operator) |provider|
                         self.matchThroughPlugin(provider, op_param, transformed)
                     else
-                        (operatorFor(shared, &per_evaluation, arena, op_name, op_param) orelse return null)
+                        (operatorFor(shared, &per_evaluation, arena, op_name, op_param) orelse return results.toOwnedSlice(arena))
                             .match(transformed, .modsecurity);
-                    if (hit.matched != negated)
-                        return try matchContext(arena, resolved.name, transformed, hit.regex, hit.sqli, hit.identity);
+                    if (hit.matched != negated) {
+                        try results.append(arena, try matchContext(arena, resolved.name, transformed, hit.regex, hit.sqli, hit.identity));
+                        if (!collect_all) return results.toOwnedSlice(arena);
+                    }
                 }
             }
         }
-        return null;
+        return results.toOwnedSlice(arena);
     }
 
     /// The operator a rule matches with: the WAF's shared one, or one compiled into
@@ -5965,7 +6278,7 @@ test "evaluateRule expands a macro in the operator argument" {
     try tx.setCollectionValue(.tx, "secret", "hunter2", .{ .origin = .rule, .offset = 0, .length = 7 });
 
     const match = (try tx.evaluateRule(a, @fromBackingInt(0))).?;
-    try std.testing.expectEqualStrings("token", match.name);
+    try std.testing.expectEqualStrings("ARGS:token", match.name);
     try std.testing.expectEqualStrings("hunter2", match.value);
 }
 
@@ -5995,7 +6308,7 @@ test "evaluateRule matches a rule operator against resolved, transformed targets
         try tx.processUri("/x?input=ATTACKER", "GET", "HTTP/1.1");
         try tx.processRequestHeaders();
         const match = (try tx.evaluateRule(a, @fromBackingInt(0))).?;
-        try std.testing.expectEqualStrings("input", match.name);
+        try std.testing.expectEqualStrings("ARGS:input", match.name);
         // The value is the transformed (lowercased) arg the operator matched.
         try std.testing.expectEqualStrings("attacker", match.value);
     }
@@ -8453,7 +8766,8 @@ test "XML entity expansion cannot read files or blow up the parser" {
         // The transaction completes rather than expanding: an entity bomb is a body
         // that parses to little, not a body that consumes the process.
         try tx.processRequestBody();
-        try std.testing.expect((try tx.scalar(.request_body)) != null);
+        try std.testing.expectEqualStrings("XML", (try tx.scalar(.reqbody_processor)).?.value);
+        try std.testing.expect(tx.request_body_bytes > 0);
     }
 }
 

@@ -187,12 +187,26 @@ jobs:
           -Ddirective-corpus=../owasp-crs/rules
           -Ddirective-corpus=../modsecurity
           -Ddirective-corpus=../coraza
+      - uses: oven-sh/setup-bun@v2
       - name: Ordered CRS directive configuration
         working-directory: zig-waf
         run: >-
           zig build test-crs-configuration
           -Dcrs-configuration=../owasp-crs/crs-setup.conf.example
           -Dcrs-configuration=../owasp-crs/rules
+      - name: OWASP CRS 4.28.0 FTW and multiphase suites
+        working-directory: zig-waf
+        run: |
+          bun tools/crs_ftw_export.ts ../owasp-crs/tests/regression/tests /tmp/crs-ftw-suite.json compatibility/crs-4.28-overrides.yaml
+          zig build test-crs-ftw -Doptimize=ReleaseFast \
+            -Dcrs-ftw-suite=/tmp/crs-ftw-suite.json \
+            -Dcrs-ftw-crs=../owasp-crs \
+            -Dcrs-ftw-strict=true
+          zig build test-crs-ftw -Doptimize=ReleaseFast \
+            -Dcrs-ftw-suite=/tmp/crs-ftw-suite.json \
+            -Dcrs-ftw-crs=../owasp-crs \
+            -Dcrs-ftw-multiphase=true \
+            -Dcrs-ftw-strict=true
       - name: CRS parser benchmark
         working-directory: zig-waf
         run: >-

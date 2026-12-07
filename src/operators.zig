@@ -455,8 +455,10 @@ pub const RegexOperator = struct {
             if (self.matcher == null) return regexAlwaysMatch();
             if (self.rejects(input)) |outcome| return outcome;
             const matcher = &self.matcher.?;
-            var match = (matcher.find(input) catch |err| return regexRuntimeFailure(err)) orelse
-                return self.spanMatch(input);
+            var match = (matcher.find(input) catch |err| {
+                if (self.tester != null) return self.spanMatch(input);
+                return regexRuntimeFailure(err);
+            }) orelse return self.spanMatch(input);
             defer match.deinit(matcher.re.allocator);
             var outcome = RegexOutcome{ .matched = true, .match_count = 1 };
             regexFillCaptures(&outcome, match);

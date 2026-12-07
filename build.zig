@@ -161,6 +161,15 @@ pub fn build(b: *std.Build) void {
     coraza_diff_module.addImport("waf", waf);
     const coraza_diff_tests = b.addTest(.{ .root_module = coraza_diff_module });
     const run_coraza_diff_tests = b.addRunArtifact(coraza_diff_tests);
+
+    const crs_ftw_suite_module = b.createModule(.{
+        .root_source_file = b.path("tests/crs_ftw_suite.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    crs_ftw_suite_module.addImport("waf", waf);
+    const crs_ftw_suite_tests = b.addTest(.{ .root_module = crs_ftw_suite_module });
+    const run_crs_ftw_suite_tests = b.addRunArtifact(crs_ftw_suite_tests);
     // PostgreSQL fleet-storage foundation: a libpq-backed client + migration
     // runner. Kept out of the default `test` step (it links libpq and its
     // integration tests need a live database); run it with `zig build pg-test`
@@ -320,6 +329,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_sts_suite_tests.step);
     test_step.dependOn(&run_modsec_diff_tests.step);
     test_step.dependOn(&run_coraza_diff_tests.step);
+    test_step.dependOn(&run_crs_ftw_suite_tests.step);
 
     // Optional Guardian @inspectFile operator (#76). Builds without `-Dguardian`
     // never touch the lazy `zav` dependency and remain byte-identical.
@@ -357,6 +367,7 @@ pub fn build(b: *std.Build) void {
     check_step.dependOn(&sts_suite_tests.step);
     check_step.dependOn(&modsec_diff_tests.step);
     check_step.dependOn(&coraza_diff_tests.step);
+    check_step.dependOn(&crs_ftw_suite_tests.step);
 
     const parser_corpus_module = b.createModule(.{
         .root_source_file = b.path("tools/parser_corpus.zig"),
@@ -458,6 +469,32 @@ pub fn build(b: *std.Build) void {
         run_crs_configuration.addArgs(roots);
     const crs_configuration_step = b.step("test-crs-configuration", "Compile CRS as one ordered directive configuration");
     crs_configuration_step.dependOn(&run_crs_configuration.step);
+
+    const crs_ftw_module = b.createModule(.{
+        .root_source_file = b.path("tools/crs_ftw.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    crs_ftw_module.addImport("waf", waf);
+    const crs_ftw = b.addExecutable(.{
+        .name = "crs-ftw",
+        .root_module = crs_ftw_module,
+    });
+    const run_crs_ftw = b.addRunArtifact(crs_ftw);
+    if (b.option([]const u8, "crs-ftw-suite", "Exported CRS FTW JSON suite path")) |path|
+        run_crs_ftw.addArgs(&.{ "--suite", path });
+    if (b.option([]const u8, "crs-ftw-crs", "Unmodified OWASP CRS checkout directory")) |path|
+        run_crs_ftw.addArgs(&.{ "--crs", path });
+    if (b.option([]const u8, "crs-ftw-filter-rule", "Run only tests for one CRS rule ID")) |rule_id|
+        run_crs_ftw.addArgs(&.{ "--filter-rule", rule_id });
+    if (b.option(bool, "crs-ftw-strict", "Fail the step on any unexpected FTW test failure") orelse false)
+        run_crs_ftw.addArg("--strict");
+    if (b.option(bool, "crs-ftw-multiphase", "Enable CRS early-blocking multiphase evaluation") orelse false)
+        run_crs_ftw.addArg("--multiphase");
+    if (b.option([]const u8, "crs-ftw-max-failures", "Max individual failures to print")) |max_f|
+        run_crs_ftw.addArgs(&.{ "--max-failures", max_f });
+    const crs_ftw_step = b.step("test-crs-ftw", "Run OWASP CRS FTW regression suite against zig-waf");
+    crs_ftw_step.dependOn(&run_crs_ftw.step);
 
     const parser_fuzz_module = b.createModule(.{
         .root_source_file = b.path("tools/parser_fuzz.zig"),
@@ -912,6 +949,7 @@ pub fn build(b: *std.Build) void {
         directive_inventory,
         transformation_inventory,
         crs_configuration,
+        crs_ftw,
         parser_fuzz,
         plan_fuzz,
         action_fuzz,

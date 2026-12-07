@@ -1,0 +1,40 @@
+version: "v0.0.0"
+meta:
+  engine: "zig-waf"
+  platform: "zig"
+  annotations:
+    - purpose: "OWASP CRS 4.28.0 FTW upstream-confirmed harness exceptions"
+test_overrides:
+  - rule_id: 920181
+    test_ids: [1]
+    reason: "Upstream CRS nginx-overrides.yaml: Apache strips Content-Length when Transfer-Encoding: chunked is present; zig-waf preserves both headers and fires 920181."
+    output:
+      log:
+        expect_ids: [920181]
+  - rule_id: 920360
+    test_ids: [1]
+    reason: "Upstream CRS httpd-overrides.yaml: Requires ARG_NAME_LENGTH to be set to an appropriately low value (unset in CRS docker-compose.yml)."
+    output:
+      status: 200
+      log:
+        no_expect_ids: [920360]
+  - rule_id: 920380
+    test_ids: [1]
+    reason: "Upstream CRS httpd-overrides.yaml: Requires MAX_NUM_ARGS to be set to a sufficiently low value (unset in CRS docker-compose.yml)."
+    output:
+      status: 200
+      log:
+        no_expect_ids: [920380]
+  - rule_id: 920430
+    test_ids: [8]
+    reason: "Upstream CRS nginx-overrides.yaml and coraza-overrides.yaml: HTTP/4.0 is rejected at protocol validation before WAF phase evaluation."
+    output:
+      status: 505
+      log:
+        no_expect_ids: [920430]
+  - rule_id: 920620
+    test_ids: [1]
+    reason: "Upstream CRS nginx-overrides.yaml: Apache concatenates duplicate Content-Type headers; zig-waf (like nginx) preserves separate headers and fires 920620."
+    output:
+      log:
+        expect_ids: [920620]

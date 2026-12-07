@@ -71,8 +71,8 @@ pub fn fuzzOne(allocator: std.mem.Allocator, input: []const u8) !void {
         // flag has to exist. Reading both is what pins them together.
     }
 
-    // The raw body stays available to rules whatever the processor made of it.
-    if (body.len != 0) {
+    // For urlencoded bodies, REQUEST_BODY stays available to rules.
+    if (body.len != 0 and processor == .urlencoded) {
         const raw = try transaction.scalar(.request_body);
         if (raw == null) return error.RequestBodyMissing;
     }

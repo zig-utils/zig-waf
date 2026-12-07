@@ -10,7 +10,14 @@ pub const RegexSelector = struct {
     compiled: regex.Regex,
 
     pub fn compile(allocator: std.mem.Allocator, pattern: []const u8) !RegexSelector {
-        return .{ .compiled = try regex.Regex.compile(allocator, pattern) };
+        return compileWithCaseInsensitive(allocator, pattern, false);
+    }
+
+    pub fn compileWithCaseInsensitive(allocator: std.mem.Allocator, pattern: []const u8, case_insensitive: bool) !RegexSelector {
+        return .{ .compiled = try regex.Regex.compileWithFlags(allocator, pattern, .{
+            .case_insensitive = case_insensitive,
+            .bytes = true,
+        }) };
     }
 
     pub fn worker(self: *const RegexSelector) Worker {
