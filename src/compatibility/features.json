@@ -1135,6 +1135,26 @@
         "docs/packaging-and-upgrades.md"
       ],
       "notes": "Packages native Linux x86_64/aarch64 and macOS builds, static/shared libzig-waf + zig_waf.h + zig-waf.pc, multi-arch non-root OCI container, hardened systemd unit with SIGHUP reload, hardened Helm chart with NetworkPolicy and PDB, deterministic CycloneDX 1.5 SBOM, SHA256SUMS, and Cosign keyless signatures."
+    },
+    {
+      "id": "docs.operator-and-migration-suite",
+      "area": "release",
+      "name": "Migration, CRS tuning, connector, fleet operations, API, plugin, PostgreSQL, and security documentation",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/73",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "docs/README.md",
+        "docs/migration.md",
+        "docs/crs-tuning.md",
+        "docs/fleet-operations.md",
+        "docs/api-reference.md",
+        "docs/security.md",
+        "scripts/docs/check-docs.sh"
+      ],
+      "notes": "Publishes ModSecurity 3.0.16 and Coraza 3.7.0 migration, OWASP CRS 4.28.0 tuning, connector guides, fleet operations, incident playbooks, 10 to 1000 node storage sizing, API/C-ABI/plugin docs, and security architecture verified by link and completeness checks."
     }
   ]
 }

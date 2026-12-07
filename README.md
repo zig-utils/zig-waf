@@ -64,6 +64,17 @@ How zig-waf compares with ModSecurity and Coraza on the same rules and requests 
 latency, throughput, allocations and memory — and how to rerun that comparison is
 documented in [`docs/benchmark-lab.md`](docs/benchmark-lab.md).
 
+## Documentation
+
+See [`docs/README.md`](docs/README.md) for the complete documentation index, including:
+
+- [Migration from ModSecurity 3.0.16 and Coraza 3.7.0](docs/migration.md)
+- [OWASP CRS 4.28.0 Compatibility (5003/5003 FTW)](docs/crs-4.28-compatibility.md) and [CRS Tuning](docs/crs-tuning.md)
+- [Packaging, Deployment, Verification, and Upgrades](docs/packaging-and-upgrades.md)
+- [Fleet Operations, Incident Recovery, and Storage Sizing](docs/fleet-operations.md)
+- [API Reference](docs/api-reference.md), [C ABI](docs/c-abi.md), and [Plugin Authoring](docs/plugins.md)
+- [Security Architecture and Hardening](docs/security.md)
+
 ## Community
 
 For help, discussion about best practices, or any other conversation that would benefit from being searchable:
