@@ -1,0 +1,11 @@
+.git
+.DS_Store
+.zig-cache
+zig-out
+zig-pkg
+pantry
+dist
+console/node_modules
+console/dist
+*.tar.gz
+*.tgz

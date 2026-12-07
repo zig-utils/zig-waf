@@ -1113,6 +1113,28 @@
         "docs/adr/0002-multipart-parser-zig-mime-evaluation.md"
       ],
       "notes": "Evaluated zig-mime v0.1.0 behind -Dzigmime-multipart against STS, ModSecurity 3.0.16, Coraza 3.7.0, and OWASP CRS 4.28.0 FTW; kept src/multipart.zig under the identical-evidence rule and filed upstream strictness and raw-header gaps in zig-utils/zig-mime#9."
+    },
+    {
+      "id": "release.packaging-artifacts",
+      "area": "release",
+      "name": "Binaries, C libraries, pkg-config, container image, systemd service, Helm chart, SBOM, and signed releases",
+      "status": "implemented",
+      "issue": "https://github.com/zig-utils/zig-waf/issues/72",
+      "modsecurity": false,
+      "coraza": false,
+      "crs_required": false,
+      "evidence": [
+        "src/daemon.zig",
+        "Dockerfile",
+        "deploy/docker/docker-compose.yml",
+        "deploy/systemd/zig-wafd.service",
+        "deploy/helm/zig-waf/Chart.yaml",
+        "scripts/package/package-release.sh",
+        "scripts/package/verify-packaging.sh",
+        ".github/workflows/release.yml",
+        "docs/packaging-and-upgrades.md"
+      ],
+      "notes": "Packages native Linux x86_64/aarch64 and macOS builds, static/shared libzig-waf + zig_waf.h + zig-waf.pc, multi-arch non-root OCI container, hardened systemd unit with SIGHUP reload, hardened Helm chart with NetworkPolicy and PDB, deterministic CycloneDX 1.5 SBOM, SHA256SUMS, and Cosign keyless signatures."
     }
   ]
 }

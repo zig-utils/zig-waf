@@ -1,0 +1,11 @@
+{{- if not .Values.rules.existingConfigMap -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "zig-waf.rulesConfigMapName" . }}
+  labels:
+    {{- include "zig-waf.labels" . | nindent 4 }}
+data:
+  rules.conf: |
+{{ .Values.rules.inline | indent 4 }}
+{{- end }}

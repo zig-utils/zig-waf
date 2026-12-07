@@ -1,0 +1,59 @@
+[Unit]
+Description=zig-wafd standalone Web Application Firewall inspection daemon
+Documentation=https://github.com/zig-utils/zig-waf/blob/main/docs/packaging-and-upgrades.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zig-waf
+Group=zig-waf
+EnvironmentFile=-/etc/zig-waf/zig-wafd.env
+ExecStartPre=/usr/local/bin/zig-wafd --check --rules ${ZIG_WAF_RULES:-/etc/zig-waf/rules.conf}
+ExecStart=/usr/local/bin/zig-wafd --listen ${ZIG_WAF_LISTEN:-127.0.0.1:8080} --rules ${ZIG_WAF_RULES:-/etc/zig-waf/rules.conf}
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=15s
+KillSignal=SIGTERM
+
+# Directory isolation
+ConfigurationDirectory=zig-waf
+ConfigurationDirectoryMode=0750
+StateDirectory=zig-waf
+StateDirectoryMode=0750
+RuntimeDirectory=zig-waf
+RuntimeDirectoryMode=0750
+
+# Resource bounds
+MemoryMax=512M
+TasksMax=256
+LimitNOFILE=65536
+
+# Kernel and filesystem hardening
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @reboot @swap @module @debug
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

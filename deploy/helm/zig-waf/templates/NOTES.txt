@@ -1,0 +1,14 @@
+zig-waf has been deployed!
+
+Service endpoint:
+  http://{{ include "zig-waf.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}
+
+Verify health and readiness:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "zig-waf.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+  curl -sf http://127.0.0.1:{{ .Values.service.port }}/healthz
+  curl -sf http://127.0.0.1:{{ .Values.service.port }}/readyz
+  curl -sf http://127.0.0.1:{{ .Values.service.port }}/metrics
+
+Roll back to a previous release revision:
+  helm -n {{ .Release.Namespace }} history {{ .Release.Name }}
+  helm -n {{ .Release.Namespace }} rollback {{ .Release.Name }} <REVISION>

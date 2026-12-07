@@ -654,6 +654,12 @@ pub const Runtime = struct {
         return (self.active orelse return error.ShuttingDown).activeTransactionCount();
     }
 
+    pub fn metricsSnapshot(self: *Runtime) RuntimeError!metrics_mod.Snapshot {
+        lock(&self.mutex);
+        defer self.mutex.unlock();
+        return (self.active orelse return error.ShuttingDown).metrics();
+    }
+
     /// Destroy the runtime and its active generation. Callers must first stop
     /// creating transactions and separately reclaim every retired generation.
     pub fn deinit(self: *Runtime) RuntimeDeinitError!void {

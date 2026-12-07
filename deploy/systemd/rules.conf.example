@@ -1,0 +1,11 @@
+# Default baseline SecLang configuration for zig-wafd.
+# Replace or Include your OWASP CRS 4.28.0 rule set in production.
+SecRuleEngine On
+SecRequestBodyAccess On
+SecRequestBodyLimit 13107200
+SecRequestBodyNoFilesLimit 131072
+SecResponseBodyAccess Off
+
+# Baseline smoke rule: block obvious SQLi union select probes in query args.
+SecRule ARGS "@rx (?i)union\s+select" \
+    "id:100001,phase:2,deny,status:403,log,msg:'Baseline SQL injection probe blocked'"

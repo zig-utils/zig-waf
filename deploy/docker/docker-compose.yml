@@ -1,0 +1,45 @@
+services:
+  zig-wafd:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: ghcr.io/zig-utils/zig-waf:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+      - /run/zig-waf:size=4m,noexec,nosuid
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../systemd/rules.conf.example:/etc/zig-waf/rules.conf:ro
+    command:
+      - "--listen"
+      - "0.0.0.0:8080"
+      - "--rules"
+      - "/etc/zig-waf/rules.conf"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "2.0"
+
+  # Optional fleet control-plane database. Never required by the request path.
+  postgres:
+    image: postgres:16-alpine
+    profiles:
+      - fleet
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zig_waf
+      POSTGRES_USER: zig_waf
+      POSTGRES_PASSWORD: ${ZIG_WAF_PG_PASSWORD:?set ZIG_WAF_PG_PASSWORD}
+    volumes:
+      - zig_waf_pgdata:/var/lib/postgresql/data
+
+volumes:
+  zig_waf_pgdata:

@@ -15,6 +15,7 @@ const std = @import("std");
 const ZonDependency = struct {
     url: []const u8,
     hash: []const u8,
+    lazy: bool = false,
 };
 
 const ZonManifest = struct {
@@ -26,6 +27,7 @@ const ZonManifest = struct {
         injection: ZonDependency,
         regex: ZonDependency,
         xml: ZonDependency,
+        mime: ?ZonDependency = null,
     },
     paths: []const []const u8,
 };
@@ -102,6 +104,16 @@ pub fn main(init: std.process.Init) !void {
             .version = entry[1].hash,
             .purl_type = "zig",
             .reference = entry[1].url,
+            .scope = if (entry[1].lazy) "optional" else "required",
+        });
+    }
+    if (manifest.dependencies.mime) |mime_dep| {
+        try appendComponent(&out, allocator, &first, .{
+            .name = "zig-mime",
+            .version = mime_dep.hash,
+            .purl_type = "zig",
+            .reference = mime_dep.url,
+            .scope = if (mime_dep.lazy) "optional" else "required",
         });
     }
 
@@ -141,6 +153,7 @@ const Component = struct {
     version: []const u8,
     purl_type: []const u8,
     reference: []const u8,
+    scope: []const u8 = "required",
 };
 
 fn appendComponent(out: *std.ArrayList(u8), allocator: std.mem.Allocator, first: *bool, component: Component) !void {
@@ -151,8 +164,9 @@ fn appendComponent(out: *std.ArrayList(u8), allocator: std.mem.Allocator, first:
         \\      "type": "library",
         \\      "name": "{s}",
         \\      "version": "{s}",
+        \\      "scope": "{s}",
         \\      "purl": "pkg:{s}/{s}@{s}",
         \\      "externalReferences": [{{ "type": "distribution", "url": "{s}" }}]
         \\    }}
-    , .{ component.name, component.version, component.purl_type, component.name, component.version, component.reference });
+    , .{ component.name, component.version, component.scope, component.purl_type, component.name, component.version, component.reference });
 }

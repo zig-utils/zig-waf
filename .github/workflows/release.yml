@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  packages: write
 
 jobs:
   # One job per target, each on a runner of that architecture.
@@ -15,12 +16,9 @@ jobs:
   # These are native builds, not cross-compiles, and that is deliberate.
   # build.zig links the native archives by their host pantry paths (liblmdb,
   # libxml2, zstd, libpq), so passing -Dtarget hands an archive built for the
-  # runner to a linker targeting something else. That does not fail the build:
-  # lld warns the archive members are "neither ET_REL nor LLVM bitcode", skips
-  # them, and `zig build` still exits 0 with an executable installed. Shipping
-  # those would mean shipping binaries missing the code they were linked
-  # against. Building on a matching runner lets pantry install the right
-  # architecture's libraries and keeps the link honest.
+  # runner to a linker targeting something else. Building on a matching runner
+  # lets pantry install the right architecture's libraries and keeps the link
+  # honest.
   build:
     strategy:
       fail-fast: false
@@ -42,7 +40,7 @@ jobs:
 
       - uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.0-dev.1441+d5181a9c9
+          version: 0.17.0-dev.2384+ac77c23af
 
       - name: Install Pantry 0.11.212
         env:
@@ -54,28 +52,81 @@ jobs:
           ~/.local/bin/pantry install --no-save openldap.org/liblmdb@0.9.35
           ~/.local/bin/pantry install --no-save gnome.org/libxml2@2.13.9
 
-      - name: Build
-        run: zig build -Doptimize=ReleaseFast -p zig-out/release
-
-      - name: Package
-        # Named here rather than by the release action's `auto` mode, whose
-        # output changed shape between two releases of a sibling repository and
-        # renamed every asset.
+      - name: Build, stage, and verify target package
         run: |
-          mkdir -p dist
-          tar -C zig-out/release -czf "dist/zig-waf-${{ matrix.target }}.tar.gz" .
-          ls -l dist
+          bash scripts/package/package-release.sh "${{ matrix.target }}" dist
+          bash scripts/package/verify-packaging.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: zig-waf-${{ matrix.target }}
-          path: dist/*.tar.gz
+          path: |
+            dist/zig-waf-${{ matrix.target }}.tar.gz
+            dist/zig-waf-${{ matrix.target }}.cdx.json
           if-no-files-found: error
 
-  # Publishes the Zig package to the registry and creates the GitHub release
-  # once, with whatever the matrix produced.
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: Lint, render, and package Helm chart
+        run: |
+          mkdir -p dist
+          helm lint deploy/helm/zig-waf
+          helm template zig-waf deploy/helm/zig-waf > /dev/null
+          helm package deploy/helm/zig-waf --destination dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zig-waf-helm-chart
+          path: dist/zig-waf-*.tgz
+          if-no-files-found: error
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+
+      - name: Build and push multi-arch container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: true
+          sbom: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  # Publishes checksums, Cosign keyless signatures, Zig package registry entry,
+  # and the GitHub Release once all native tarballs and the Helm chart succeed.
   release:
-    needs: build
+    needs: [build, helm, container]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -88,25 +139,36 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Show what will be attached
-        # Fails loudly when the matrix produced nothing at all, rather than
-        # cutting an empty release.
+      - uses: sigstore/cosign-installer@v3
+
+      - name: Generate combined checksums and sign release artifacts
         run: |
-          ls -l dist
+          ls -la dist
           test -n "$(find dist -name '*.tar.gz' -print -quit)" || {
             echo "No archives were built; every matrix target failed." >&2
             exit 1
           }
+          (cd dist && sha256sum *.tar.gz *.cdx.json *.tgz > SHA256SUMS.txt)
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          cosign sign-blob --yes \
+            --bundle dist/SHA256SUMS.txt.sigstore.json \
+            dist/SHA256SUMS.txt
+          for f in dist/*.tar.gz dist/*.tgz; do
+            cosign sign-blob --yes --bundle "${f}.sigstore.json" "$f"
+          done
 
       - uses: home-lang/pantry/packages/action@main
         with:
           publish: zig
           install: false
           release: true
-          release-files: dist/*.tar.gz
+          release-files: |
+            dist/*.tar.gz
+            dist/*.cdx.json
+            dist/*.tgz
+            dist/SHA256SUMS.txt
+            dist/*.sigstore.json
           release-changelog: auto
-          release-checksums: true
+          release-checksums: false
           token: ${{ secrets.PANTRY_TOKEN }}
-          # The action falls back to GITHUB_TOKEN in the environment, which
-          # GitHub does not set on its own.
           release-token: ${{ secrets.GITHUB_TOKEN }}

@@ -92,6 +92,31 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(c_api_shared);
 
+    // Install pkg-config metadata and systemd unit assets alongside binaries and
+    // C libraries so downstream packages, containers, and OS services consume a
+    // single self-contained prefix.
+    const pkgconfig_files = b.addWriteFiles();
+    const pkgconfig_pc = pkgconfig_files.add("zig-waf.pc",
+        \\prefix=/usr/local
+        \\exec_prefix=${prefix}
+        \\libdir=${exec_prefix}/lib
+        \\includedir=${prefix}/include
+        \\
+        \\Name: zig-waf
+        \\Description: High-performance, embeddable Zig WAF engine C ABI
+        \\URL: https://github.com/zig-utils/zig-waf
+        \\Version: 0.6.0
+        \\Libs: -L${libdir} -lzig-waf
+        \\Cflags: -I${includedir}
+        \\
+    );
+    b.getInstallStep().dependOn(&b.addInstallFile(pkgconfig_pc, "lib/pkgconfig/zig-waf.pc").step);
+    b.installFile("deploy/systemd/zig-wafd.service", "share/zig-waf/systemd/zig-wafd.service");
+    b.installFile("deploy/systemd/zig-wafd.env.example", "share/zig-waf/systemd/zig-wafd.env.example");
+    b.installFile("deploy/systemd/zig-waf.sysusers.conf", "share/zig-waf/systemd/zig-waf.sysusers.conf");
+    b.installFile("deploy/systemd/zig-waf.tmpfiles.conf", "share/zig-waf/systemd/zig-waf.tmpfiles.conf");
+    b.installFile("deploy/systemd/rules.conf.example", "share/zig-waf/systemd/rules.conf.example");
+
     const c_smoke = b.addExecutable(.{
         .name = "c-api-smoke",
         .root_module = b.createModule(.{
@@ -328,10 +353,13 @@ pub fn build(b: *std.Build) void {
 
     const cli_tests = b.addTest(.{ .root_module = cli_module });
     const run_cli_tests = b.addRunArtifact(cli_tests);
+    const daemon_tests = b.addTest(.{ .root_module = daemon_module });
+    const run_daemon_tests = b.addRunArtifact(daemon_tests);
 
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
     test_step.dependOn(&run_cli_tests.step);
+    test_step.dependOn(&run_daemon_tests.step);
     test_step.dependOn(&run_c_api_tests.step);
     test_step.dependOn(&run_c_smoke.step);
     test_step.dependOn(&run_c_smoke_shared.step);
