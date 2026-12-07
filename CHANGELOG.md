@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0 - 2026-12-06
+
+- perf(phrase),docs(adr): move @pm onto zig-regex literals and evaluate zig-mime multipart (a76f16f)
+
 ## v0.5.0 - 2026-12-06
 
 - feat(crs,engine): reach 100 percent OWASP CRS 4.28.0 FTW and multiphase compatibility (3f4fd56)
