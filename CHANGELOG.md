@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.0 - 2026-12-06
+
+- test(release): complete v1.0 compatibility, performance, fleet, soak, and security qualification (f172458)
+- docs: publish migration, CRS tuning, fleet operations, API, and security guides (75c7ae8)
+- feat(packaging): package binaries, C libraries, containers, systemd, Helm, SBOM, and signed releases (1acf07a)
+
 ## v0.6.0 - 2026-12-06
 
 - perf(phrase),docs(adr): move @pm onto zig-regex literals and evaluate zig-mime multipart (a76f16f)
