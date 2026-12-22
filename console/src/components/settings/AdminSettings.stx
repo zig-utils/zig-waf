@@ -30,10 +30,10 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Node mTLS certificates">
         <thead>
           <tr>
-            <th>Node</th>
-            <th>Fingerprint</th>
-            <th>Status</th>
-            <th>Days remaining</th>
+            <th scope="col">Node</th>
+            <th scope="col">Fingerprint</th>
+            <th scope="col">Status</th>
+            <th scope="col">Days remaining</th>
           </tr>
         </thead>
         <tbody>

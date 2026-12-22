@@ -25,10 +25,10 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Configured alerts">
         <thead>
           <tr>
-            <th>Alert</th>
-            <th>Metric</th>
-            <th>Threshold</th>
-            <th>Status</th>
+            <th scope="col">Alert</th>
+            <th scope="col">Metric</th>
+            <th scope="col">Threshold</th>
+            <th scope="col">Status</th>
           </tr>
         </thead>
         <tbody>

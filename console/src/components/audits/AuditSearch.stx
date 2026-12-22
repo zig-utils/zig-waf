@@ -32,11 +32,11 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Audit search results">
         <thead>
           <tr>
-            <th>Time</th>
-            <th>Node</th>
-            <th>Action</th>
-            <th>URI</th>
-            <th>Message</th>
+            <th scope="col">Time</th>
+            <th scope="col">Node</th>
+            <th scope="col">Action</th>
+            <th scope="col">URI</th>
+            <th scope="col">Message</th>
           </tr>
         </thead>
         <tbody>

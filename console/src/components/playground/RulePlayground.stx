@@ -27,11 +27,11 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Phase trace">
         <thead>
           <tr>
-            <th>Phase</th>
-            <th>Rule</th>
-            <th>Variable</th>
-            <th>Result</th>
-            <th>Cost (us)</th>
+            <th scope="col">Phase</th>
+            <th scope="col">Rule</th>
+            <th scope="col">Variable</th>
+            <th scope="col">Result</th>
+            <th scope="col">Cost (us)</th>
           </tr>
         </thead>
         <tbody>

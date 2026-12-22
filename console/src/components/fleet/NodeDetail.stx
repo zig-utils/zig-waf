@@ -29,9 +29,9 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Node certificates">
         <thead>
           <tr>
-            <th>Fingerprint</th>
-            <th>Status</th>
-            <th>Days left</th>
+            <th scope="col">Fingerprint</th>
+            <th scope="col">Status</th>
+            <th scope="col">Days left</th>
           </tr>
         </thead>
         <tbody>

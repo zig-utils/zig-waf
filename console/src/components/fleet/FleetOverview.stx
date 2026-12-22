@@ -25,11 +25,11 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Enrolled WAF nodes">
       <thead>
         <tr>
-          <th>Node ID</th>
-          <th>Hostname</th>
-          <th>Engine version</th>
-          <th>Status</th>
-          <th>Last heartbeat</th>
+          <th scope="col">Node ID</th>
+          <th scope="col">Hostname</th>
+          <th scope="col">Engine version</th>
+          <th scope="col">Status</th>
+          <th scope="col">Last heartbeat</th>
         </tr>
       </thead>
       <tbody>

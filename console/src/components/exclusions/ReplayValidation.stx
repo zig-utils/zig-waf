@@ -22,10 +22,10 @@ interface InheritedContext {
   <table class="waf-table" aria-label="Replay validation samples">
     <thead>
       <tr>
-        <th>Sample</th>
-        <th>Expected</th>
-        <th>Suppressed</th>
-        <th>Status</th>
+        <th scope="col">Sample</th>
+        <th scope="col">Expected</th>
+        <th scope="col">Suppressed</th>
+        <th scope="col">Status</th>
       </tr>
     </thead>
     <tbody>

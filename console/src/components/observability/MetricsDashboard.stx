@@ -25,8 +25,8 @@ interface InheritedContext {
       <table class="waf-table" aria-label="Rule hotspots">
         <thead>
           <tr>
-            <th>Rule ID</th>
-            <th>Matches</th>
+            <th scope="col">Rule ID</th>
+            <th scope="col">Matches</th>
           </tr>
         </thead>
         <tbody>

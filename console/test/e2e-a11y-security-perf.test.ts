@@ -149,6 +149,9 @@ describe('WAF-70 UI E2E, accessibility, visual, security, and performance qualif
       if (src.includes('<table')) {
         expect({ file: rel, tableLabeled: /<table[^>]*aria-label=/.test(src) }).toEqual({ file: rel, tableLabeled: true })
         expect({ file: rel, hasThead: src.includes('<thead>') }).toEqual({ file: rel, hasThead: true })
+        // Each header says which cells it heads, so a screen reader can read a cell with its column.
+        const unscoped = src.match(/<th(?![^>]*\bscope=)(?:\s[^>]*)?>/g) ?? []
+        expect({ file: rel, unscoped }).toEqual({ file: rel, unscoped: [] })
       }
 
       // Zero forbidden vanilla globals or em-dashes in STX components.

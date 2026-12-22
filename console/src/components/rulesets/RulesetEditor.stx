@@ -29,10 +29,10 @@ interface InheritedContext {
     <table class="waf-table" aria-label="SecLang diagnostics">
       <thead>
         <tr>
-          <th>Location</th>
-          <th>Severity</th>
-          <th>Code</th>
-          <th>Message</th>
+          <th scope="col">Location</th>
+          <th scope="col">Severity</th>
+          <th scope="col">Code</th>
+          <th scope="col">Message</th>
         </tr>
       </thead>
       <tbody>

@@ -22,9 +22,9 @@ interface InheritedContext {
   <table class="waf-mono waf-table" aria-label="Policy version diff">
     <thead>
       <tr>
-        <th>Old</th>
-        <th>New</th>
-        <th>Line</th>
+        <th scope="col">Old</th>
+        <th scope="col">New</th>
+        <th scope="col">Line</th>
       </tr>
     </thead>
     <tbody>
