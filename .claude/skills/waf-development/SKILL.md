@@ -16,7 +16,7 @@ compatibility.
 - Body & multipart parsing: [`src/multipart.zig`](../../../src/multipart.zig), [`src/multipart_zigmime.zig`](../../../src/multipart_zigmime.zig) (`-Dzigmime-multipart=true`), [`src/html_entities.zig`](../../../src/html_entities.zig)
 - Daemon & protocol layer: [`src/daemon.zig`](../../../src/daemon.zig), [`src/http2.zig`](../../../src/http2.zig), [`src/audit.zig`](../../../src/audit.zig), [`src/audit_writer.zig`](../../../src/audit_writer.zig)
 - Embedded STX operations console: `console/`, [`src/console_assets.zig`](../../../src/console_assets.zig)
-- Dependencies (`build.zig.zon`, `deps.yaml`): Zig `0.17.0-dev` (pinned `0.17.0-dev.1441+d5181a9c9`), `zig-injection`, `zig-regex`, `zig-tls`, `zstd`, `libxml2`, `liblmdb`, `postgres`/`libpq`. Local dev also uses sibling checkouts recorded in `dependencies.lock.json` (no git submodules).
+- Dependencies (`build.zig.zon`, `deps.yaml`): Zig `0.17.0-dev` (pinned `0.17.0-dev.1441+d5181a9c9`), `zig-injection`, `zig-regex`, `zig-tls`, `zstd`, `libxml2`, `liblmdb`, `postgres`/`libpq`. Local dev also uses sibling checkouts and pinned manifests in `build.zig.zon` / `src/compatibility/features.json` (no git submodules).
 
 ## 2. Recurring bug class: silent no-ops
 

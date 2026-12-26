@@ -6,13 +6,13 @@ description: Validate zig-waf against OWASP CRS 4.28.0, FTW regression suites, a
 # OWASP CRS and upstream ModSecurity / Coraza conformance
 
 Compatibility is measured strictly against pinned upstream snapshots recorded in
-[`dependencies.lock.json`](../../../dependencies.lock.json) (ModSecurity 3.0.16,
+[`build.zig.zon`](../../../build.zig.zon), [`compatibility/crs-4.28-overrides.yaml`](../../../compatibility/crs-4.28-overrides.yaml), and [`src/compatibility/features.json`](../../../src/compatibility/features.json) (ModSecurity 3.0.16,
 Coraza 3.7.0, OWASP CRS 4.28.0).
 
 ## 1. Prerequisites and sibling checkouts
 
 Local compatibility checks expect sibling checkouts next to `zig-waf` (and
-`../../Tools/stx`) at the SHAs pinned in `dependencies.lock.json`. Do not add
+`../../Tools/stx`) matching the pinned upstream versions in `build.zig.zon` and `src/compatibility/features.json`. Do not add
 git submodules.
 
 ## 2. Corpus and inventory gates
